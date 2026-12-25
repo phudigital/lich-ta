@@ -94,7 +94,7 @@
   }
   /* Danh sách bài: tranh nhỏ của bài (data-anh, bản 480px trong bai-viet/nho/), chưa có thì hình nhỏ theo nơi trong làng. Cuối bài: lời dặn của ông Đồ và công cụ hợp với bài (window.LANG_DAN do theme đặt). */
   function quanhLang() {
-    var T = [['Văn khấn', 'khan'], ['Tết 2027', 'tet'], ['Xem ngày', 'viec'], ['Lễ tết', 'le'], ['Kiến thức lịch', 'hoc']];
+    var T = [['Văn khấn', 'khan'], ['Tết 2027', 'tet'], ['Xem ngày', 'viec'], ['Lễ tết', 'le'], ['Kiến thức lịch', 'hoc'], ['Nếp nhà', 'nep'], ['Món xưa', 'mon'], ['Áo xưa', 'ao'], ['Nghề xưa', 'nghe'], ['Trò chơi và hội làng', 'hoi'], ['Chữ nghĩa', 'chu'], ['Đất và người', 'dat']];
     $$('.ds-bai article').forEach(function (a) { var n = $('.nhan-bai', a), t = n ? n.textContent.split('|') : []; T.some(function (x) { if (t.indexOf(x[0]) >= 0) { a.className = 'o-' + x[1]; return true; } });
       if (!a.dataset.anh) return; var i = new Image(); i.alt = ''; i.width = 480; i.height = 270; i.loading = 'lazy'; i.decoding = 'async'; i.className = 'anh-nho'; i.onerror = function () { i.remove(); a.classList.remove('co-anh'); };
       i.src = a.dataset.anh.replace(/(\/bai-viet\/)([\w-]+\.webp)$/, '$1nho/$2'); a.insertBefore(i, a.firstChild); a.classList.add('co-anh'); });
