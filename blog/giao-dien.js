@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var d = document, H = XN.homNay(), Q = {}, nut = '<button type="button" class="nut';
-  /* Hình nằm cạnh tệp này: tranh/*.svg (con giáp) và cu-do/*.webp (cụ đồ). CU là các hình cụ đã có, dung.mjs điền; hình chưa có thì chỗ đó giữ cuốn sách. */
-  var GOC = d.currentScript ? d.currentScript.src.replace(/[^\/]*$/, '') : '/', CU = [/*CU*/];
+  /* Hình nằm cạnh tệp này: tranh/*.svg (con giáp) và cu-do/*.svg (cụ đồ). CU là các hình cụ đã có, BAI là dáng riêng của từng bài (dáng đầu bài, dáng ô lời), dung.mjs điền; hình chưa có thì chỗ đó giữ cuốn sách. */
+  var GOC = d.currentScript ? d.currentScript.src.replace(/[^\/]*$/, '') : '/', CU = [/*CU*/], BAI = {/*BAI*/};
   var CON = ['chuot', 'trau', 'ho', 'meo', 'rong', 'ran', 'ngua', 'de', 'khi', 'ga', 'cho', 'lon'], kho = {};
   location.search.slice(1).split('&').forEach(function (p) { var i = p.indexOf('='); if (i > 0) Q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' ')); });
   function $(s, g) { return (g || d).querySelector(s); }
@@ -61,15 +61,17 @@
     $$('.cu[data-cu]:not(.co)', g).forEach(function (o) {
       var co = CU.indexOf(o.dataset.cu) >= 0; if (!co && o.parentNode.classList.contains('bai-dau')) return;
       var i = new Image(); i.alt = ''; i.width = 640; i.height = 800; i.loading = o.closest('.bai-dau') ? 'eager' : 'lazy'; i.decoding = 'async'; i.onerror = function () { i.remove(); o.classList.remove('co'); };
-      i.src = GOC + (co ? 'cu-do/cu-do-' + o.dataset.cu + '.webp' : 'tranh/canh/cu-' + (VE[o.dataset.cu] || 'doc-sach') + '.svg'); o.appendChild(i); o.classList.add('co');
+      i.src = GOC + (co ? 'cu-do/cu-do-' + o.dataset.cu + '.svg' : 'tranh/canh/cu-' + (VE[o.dataset.cu] || 'doc-sach') + '.svg'); o.appendChild(i); o.classList.add('co');
     });
   }
   /* Ô lời cụ giữa bài: tư thế theo câu đang nói (hoặc ghi rõ "::: cu-do ten-tu-the"), hai ô trong một bài không trùng nhau */
   var TU = [['ngay-tranh', /tránh|kiêng|kỵ|đừng|không nên|xung/i], ['khan', /khấn|thắp hương|bàn thờ|mâm cúng/i], ['tet', /Tết|giao thừa|mùng 1|lì xì/], ['cho', /còn .{0,12}ngày|đợi|chờ|sát ngày/i], ['ngay-tot', /ngày tốt|ngày đẹp|giờ tốt|hoàng đạo|hợp tuổi/i], ['giup-tra-lich', /tra|xem|đổi ngày|bảng|công cụ/i], ['ngay-thuong', /./]];
   function loiCu() {
-    var dung = {};
+    var dung = {}, b = (BAI[location.pathname.replace(/.*\/|\.html$/g, '')] || []).slice(), h = $('.trang-bai .bai-dau .cu');
+    if (h && b[0]) h.dataset.cu = b[0];
     $$('.ghi-chu.cu-do').forEach(function (o) {
       var c = o.textContent, t = o.dataset.tu, s = d.createElement('span');
+      if (!t && b[1]) { t = b[1]; b[1] = ''; }
       if (!t) TU.some(function (x) { if (x[1].test(c) && !dung[x[0]]) { t = x[0]; return true; } });
       t = t || 'ngay-thuong'; dung[t] = 1; s.className = 'cu'; s.dataset.cu = t; o.insertBefore(s, o.firstChild);
     });
