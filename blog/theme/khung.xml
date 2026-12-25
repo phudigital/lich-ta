@@ -52,7 +52,7 @@
 <b:else/>{{DAU_TAT_CA}}</b:if>
 <b:if cond='data:posts.empty'><p>Chưa có bài nào ở đây. Bạn xem <a href='/p/van-khan.html'>danh sách bài văn khấn</a>.</p>
 <b:else/><div class='ds-bai'>
-<b:loop values='data:posts' var='post'><article><h3><a expr:href='data:post.url'><data:post.title/></a></h3><p><b:eval expr='snippet(data:post.body, {length: 150, links: false, linebreaks: false})'/></p><span class='nhan-bai' hidden='hidden'><b:loop values='data:post.labels' var='nhan'><data:nhan.name/>|</b:loop></span></article></b:loop>
+<b:loop values='data:posts' var='post'><article expr:data-anh='data:post.featuredImage'><h3><a expr:href='data:post.url'><data:post.title/></a></h3><p><b:eval expr='snippet(data:post.body, {length: 150, links: false, linebreaks: false})'/></p><span class='nhan-bai' hidden='hidden'><b:loop values='data:post.labels' var='nhan'><data:nhan.name/>|</b:loop></span></article></b:loop>
 </div></b:if>
 <div class='phan-trang'><b:if cond='data:newerPageUrl'><a class='nut' expr:href='data:newerPageUrl'>Bài mới hơn</a></b:if><b:if cond='data:olderPageUrl'><a class='nut' expr:href='data:olderPageUrl'>Bài cũ hơn</a></b:if></div>
 </div>

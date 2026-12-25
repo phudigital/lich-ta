@@ -67,10 +67,12 @@
       t = t || 'ngay-thuong'; dung[t] = 1; s.className = 'cu'; s.dataset.cu = t; o.insertBefore(s, o.firstChild);
     });
   }
-  /* Danh sách bài: hình nhỏ theo nơi trong làng. Cuối bài: lời dặn của ông Đồ và công cụ hợp với bài (window.LANG_DAN do theme đặt). */
+  /* Danh sách bài: tranh nhỏ của bài (data-anh, bản 480px trong bai-viet/nho/), chưa có thì hình nhỏ theo nơi trong làng. Cuối bài: lời dặn của ông Đồ và công cụ hợp với bài (window.LANG_DAN do theme đặt). */
   function quanhLang() {
     var T = [['Văn khấn', 'khan'], ['Tết 2027', 'tet'], ['Xem ngày', 'viec'], ['Lễ tết', 'le'], ['Kiến thức lịch', 'hoc']];
-    $$('.ds-bai article').forEach(function (a) { var n = $('.nhan-bai', a), t = n ? n.textContent.split('|') : []; T.some(function (x) { if (t.indexOf(x[0]) >= 0) { a.className = 'o-' + x[1]; return true; } }); });
+    $$('.ds-bai article').forEach(function (a) { var n = $('.nhan-bai', a), t = n ? n.textContent.split('|') : []; T.some(function (x) { if (t.indexOf(x[0]) >= 0) { a.className = 'o-' + x[1]; return true; } });
+      if (!a.dataset.anh) return; var i = new Image(); i.alt = ''; i.width = 480; i.height = 270; i.loading = 'lazy'; i.decoding = 'async'; i.className = 'anh-nho'; i.onerror = function () { i.remove(); a.classList.remove('co-anh'); };
+      i.src = a.dataset.anh.replace(/(\/bai-viet\/)([\w-]+\.webp)$/, '$1nho/$2'); a.insertBefore(i, a.firstChild); a.classList.add('co-anh'); });
     var o = window.LANG_DAN, b = $('.trang-bai .than-bai'); if (!o || !b) return;
     var h = d.createElement('div'); h.className = 'dan'; h.innerHTML = '<span class="cu" data-cu="' + (o[1] === 'khan' ? 'khan' : 'ngay-tot') + '"></span><div><p class="loi"><b>Ông Đồ Nghiên dặn:</b> ' + o[3] + '</p><a class="nut chinh" href="' + o[4] + '">' + o[5] + '</a></div>';
     b.parentNode.insertBefore(h, b.nextSibling);
