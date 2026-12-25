@@ -1,79 +1,56 @@
-# Lich Ta
+# Lịch Ta
 
-Workspace for rebuilding a PHP Vietnamese lunar calendar app from the archived Ho Ngoc Duc lunar-calendar algorithms.
+Mã nguồn tra lịch âm, mã nhúng và kho ảnh của [xemngay.io.vn](https://xemngay.io.vn/).
 
-## Current Core
+| Thư mục | Có gì |
+|---|---|
+| `lich/` | Bộ tính lịch Việt: đổi ngày âm dương, can chi, tiết khí, giờ hoàng đạo, chấm ngày theo việc |
+| `docs/` | Phần chạy thật trên GitHub Pages: mã nhúng, ảnh, JS và CSS của blog |
+| `blog/` | Nguồn giao diện blog: theme Blogger, CSS, JS giao diện |
+| `php/` | Bản PHP đang chạy ở xemngay.io.vn, sẽ nghỉ khi chuyển sang Blogger |
+| `tai-lieu/` | Ghi chú thuật toán và sách tham khảo |
 
-Reusable library:
+GitHub Pages lấy thư mục `docs/` của nhánh `main`, nên `docs/abc.png` có địa chỉ `https://phudigital.github.io/lich-ta/abc.png`.
 
-```php
-require_once __DIR__ . '/src/LunarCalendar.php';
-
-use LichTa\LunarCalendar;
-
-$lunar = LunarCalendar::solarToLunar(17, 2, 2026);
-// ['day' => 1, 'month' => 1, 'year' => 2026, 'leap' => 0, 'julianDay' => ...]
-
-$solar = LunarCalendar::lunarToSolar(1, 1, 2026);
-// ['day' => 17, 'month' => 2, 'year' => 2026]
-```
-
-## Files To Know
-
-- `index.php`: customer-facing website. It detects the current domain/path from the request, so it can run at a subfolder such as `/lich-ta` or directly at a root domain.
-- `embed.php`: embeddable iframe widget.
-- `embed.js`: JavaScript embed loader that creates the iframe for customers.
-- `assets/site.css`, `assets/site.js`: UI styling and small interaction code.
-- `src/LunarCalendar.php`: clean PHP calendar engine for future app work.
-- `src/DayFortune.php`: clean Vietnamese day-fortune layer for Trực, Lục diệu, Nạp âm, Sao nhị thập bát tú, Hoàng/Hắc đạo, tuổi xung.
-- `src/DongCongCalendar.php`: summarized Đổng Công day-quality layer for good/mixed/bad filtering by solar term month and trực.
-- `docs/lunar-algorithm-memory.md`: project memory explaining the algorithm, source files, API, and regression anchors.
-- `docs/maphuong-reference-notes.md`: notes from reading the maphuong.com Lịch Việt files and the copyright boundary for not copying their obfuscated data file.
-- `docs/dong-cong-memory.md`: memory notes from the Đổng Công web article and local PDF, plus the current implementation boundary.
-- `tests/check-lunar-calendar.php`: focused smoke tests for conversion anchors.
-- `tinhlich.md`, `tietkhi.md`, `thuvien.php`: source/reference algorithm notes.
-- `amlich-js/amlich-hnd.js`: original JavaScript UI/calendar implementation with precomputed 1800-2199 year data.
-
-## Customer Embed
-
-Iframe:
+## Nhúng lịch vào website
 
 ```html
-<iframe src="{BASE_URL}/embed.php" width="100%" height="620" style="border:0;max-width:760px;border-radius:16px;overflow:hidden" loading="lazy"></iframe>
+<script src="https://phudigital.github.io/lich-ta/embed.js"></script>
 ```
 
-JavaScript:
+[Xem thử](https://phudigital.github.io/lich-ta/). Các thuộc tính tuỳ chọn trên thẻ `script`:
+
+- `data-day`, `data-month`, `data-year`: ngày mở sẵn
+- `data-target`: id của khung chứa lịch
+- `data-width`, `data-max-width`, `data-height`, `data-radius`: kích thước và bo góc
+- `data-title`, `data-auto-height`
+
+## Tra ngày bằng JavaScript
+
+`docs/lich.js` là bản đã ghép dữ liệu, một file, không cần thư viện.
 
 ```html
-<div id="pdl-lich-ta"></div>
-<script src="{BASE_URL}/embed.js" data-target="pdl-lich-ta" data-view="month" async></script>
+<script src="https://phudigital.github.io/lich-ta/lich.js"></script>
+<script>
+XN.sangAm(6, 2, 2027);    // { d: 1, m: 1, y: 2027, nhuan: 0 }
+XN.sangDuong(1, 1, 2027); // { d: 6, m: 2, y: 2027 }
+const n = XN.ngay(6, 2, 2027); // can chi, tiết khí, trực, sao, giờ hoàng đạo…
+XN.cham(n, 'khai-truong');     // điểm và lý do cho từng việc, danh sách ở XN.VIEC
+</script>
 ```
 
-Optional script attributes:
+Nguồn: `lich/lich.js` và `lich/du-lieu.json`. Kiểm thử: `node --test lich/lich.test.mjs`.
 
-- `data-day`, `data-month`, `data-year`: preselect a date.
-- `data-height`: iframe height, default `620px`.
-- `data-max-width`: iframe max width, default `760px`.
-- `data-radius`: iframe border radius, default `18px`.
+## Ảnh
 
-## VPS Deploy
+| Loại | Để ở | Địa chỉ |
+|---|---|---|
+| Ảnh bài viết | `docs/anh/bai-viet/` | `https://phudigital.github.io/lich-ta/anh/bai-viet/<tên file>` |
+| Logo | `docs/anh/logo/` | `https://phudigital.github.io/lich-ta/anh/logo/<tên file>` |
+| Ảnh, JS, CSS của theme | `docs/web/<phiên bản>/` | `https://phudigital.github.io/lich-ta/web/v1/<tên file>` |
 
-The app is plain PHP. No Composer or build step is required.
-
-Place this repository folder at the Nginx-served path for the chosen domain or subfolder and ensure PHP-FPM handles `.php` files. The public entry points are:
-
-- `{BASE_PATH}/index.php`
-- `{BASE_PATH}/embed.php`
-- `{BASE_PATH}/embed.js`
-- `{BASE_PATH}/assets/*`
-
-## Verify
-
-```bash
-php -l src/LunarCalendar.php
-php -l app/bootstrap.php
-php -l index.php
-php -l embed.php
-php -l tests/check-lunar-calendar.php
-php tests/check-lunar-calendar.php
-```
+- Tên file chữ thường, không dấu, nối bằng gạch ngang, bắt đầu bằng tên bài: `van-khan-giao-thua-mam-cung.webp`.
+- Thêm ảnh ngay trên GitHub: mở `docs/anh/bai-viet/`, chọn Add file, Upload files. Khoảng một phút sau là có địa chỉ.
+- Ảnh đã đưa vào bài thì đừng đổi tên hay xoá. Muốn thay thì đặt tên mới.
+- Không sửa `docs/web/v1/` khi blog đang dùng. Giao diện mới thì thêm `docs/web/v2/`.
+- Repo này công khai: đừng đưa mật khẩu, khoá API hay bản sao lưu vào đây.

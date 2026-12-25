@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:templateUrl='' b:templateVersion='2.0.0' expr:dir='data:blog.languageDirection' lang='vi' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<!-- Theme Lịch Ta (xemngay.io.vn). Sửa ở theme/khung.xml rồi chạy: node cong-cu/dung.mjs -->
+<head>
+<meta content='width=device-width, initial-scale=1' name='viewport'/>
+<meta content='#fffcf6' name='theme-color'/>
+<b:if cond='data:view.isPost'><meta content='article' property='og:type'/><b:else/><meta content='website' property='og:type'/></b:if>
+<b:if cond='not data:blog.postImageUrl'><meta content='{{CDN}}/chia-se.png' property='og:image'/><meta content='1200' property='og:image:width'/><meta content='630' property='og:image:height'/></b:if>
+<b:if cond='data:view.isHomepage and not data:blog.metaDescription'><meta content='Hôm nay là ngày bao nhiêu âm, giờ hoàng đạo nào, hợp việc gì. Lịch âm dương Việt Nam, đổi ngày, xem ngày tốt và văn khấn.' name='description'/></b:if>
+<b:if cond='data:view.isHomepage or data:view.isSingleItem'><meta content='max-image-preview:large, max-snippet:-1' name='robots'/></b:if>
+<meta content='summary_large_image' name='twitter:card'/>
+<meta content='Lịch Ta' property='og:site_name'/>
+<meta content='vi_VN' property='og:locale'/>
+<b:include data='blog' name='all-head-content'/>
+<b:include data='blog' name='google-analytics'/>
+<title><b:if cond='data:view.isHomepage'>Lịch âm hôm nay, xem ngày tốt và giờ hoàng đạo | Lịch Ta<b:elseif cond='data:view.isError'/>Không tìm thấy trang | Lịch Ta<b:elseif cond='data:view.isLabelSearch'/><data:view.search.label/> | Lịch Ta<b:elseif cond='data:view.isSearch and data:view.search.query'/>Tìm “<data:view.search.query/>” | Lịch Ta<b:elseif cond='data:view.isSearch'/>Tất cả bài viết | Lịch Ta<b:else/><data:view.title.escaped/> | Lịch Ta</b:if></title>
+<link href='{{CDN}}/bieu-tuong.png' rel='icon' type='image/png'/>
+<link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
+<link href='https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Noto+Serif:wght@400;600;700&amp;display=swap' rel='stylesheet'/>
+<link href='{{CDN}}/xemngay.css' rel='stylesheet'/>
+<script defer='defer' src='{{CDN}}/xemngay.js'></script>
+<b:if cond='data:view.isHomepage'><script type='application/ld+json'>{"@context":"https://schema.org","@type":"WebSite","name":"Lịch Ta","alternateName":"xemngay.io.vn","url":"<data:blog.canonicalHomepageUrl.jsonEscaped/>","inLanguage":"vi"}</script></b:if>
+<b:skin version='1.0.0'><![CDATA[/* CSS nằm ở CDN: nguon/xemngay.css */]]></b:skin>
+<b:template-skin><![CDATA[body#layout .dau-trang,body#layout .thanh-nay,body#layout .chan-trang,body#layout .dau-muc,body#layout .muc,body#layout nav{display:none}]]></b:template-skin>
+</head>
+<body expr:class='data:view.isHomepage ? &quot;trang-chu&quot; : data:view.isError ? &quot;trang-loi&quot; : data:view.isPost ? &quot;trang-bai&quot; : data:view.isPage ? &quot;trang-tinh&quot; : &quot;trang-ds&quot;'>
+{{DAU}}
+<div class='khung than'>
+<div expr:class='data:view.isHomepage ? &quot;&quot; : &quot;co-cot&quot;'>
+<main id='noi-dung'>
+<b:if cond='data:view.isHomepage'>
+{{TRANG_CHU}}
+</b:if>
+<b:if cond='data:view.isError'>
+<div class='dau-muc'><h1>Không tìm thấy trang này</h1><p>Địa chỉ có thể đã đổi. Bạn mở lịch hôm nay hoặc chọn một công cụ ở danh mục.</p></div><a class='nut chinh' href='/'>Về lịch hôm nay</a>
+</b:if>
+<b:section class='main' id='main' maxwidgets='1' showaddelement='false'>
+<b:widget id='Blog1' locked='true' title='Bài đăng' type='Blog' version='2' visible='true'>
+<b:includable id='main' var='this'>
+<b:if cond='data:view.isError'>
+<b:elseif cond='data:view.isSingleItem'/><b:include name='baiViet'/>
+<b:else/><b:include name='danhSach'/>
+</b:if>
+</b:includable>
+<b:includable id='danhSach'>
+<div class='muc'>
+<b:if cond='data:view.isHomepage'><h2>Văn khấn và chuyện ngày Tết</h2>
+<b:elseif cond='data:view.isLabelSearch'/><div class='dau-muc'><h1><data:view.search.label/></h1></div>
+<b:elseif cond='data:view.isSearch and data:view.search.query'/><div class='dau-muc'><h1>Kết quả cho “<data:view.search.query/>”</h1></div>
+<b:elseif cond='data:view.isArchive'/><div class='dau-muc'><h1><data:view.archive.rangeMessage/></h1></div>
+<b:else/><div class='dau-muc'><h1>Tất cả bài viết</h1></div></b:if>
+<b:if cond='data:posts.empty'><p>Chưa có bài nào ở đây. Bạn xem <a href='/p/van-khan.html'>danh sách bài văn khấn</a>.</p>
+<b:else/><div class='ds-bai'>
+<b:loop values='data:posts' var='post'><article><h3><a expr:href='data:post.url'><data:post.title/></a></h3><p><b:eval expr='snippet(data:post.body, {length: 150, links: false, linebreaks: false})'/></p></article></b:loop>
+</div></b:if>
+<div class='phan-trang'><b:if cond='data:newerPageUrl'><a class='nut' expr:href='data:newerPageUrl'>Bài mới hơn</a></b:if><b:if cond='data:olderPageUrl'><a class='nut' expr:href='data:olderPageUrl'>Bài cũ hơn</a></b:if></div>
+</div>
+</b:includable>
+<b:includable id='baiViet'>
+<b:loop values='data:posts' var='post'>
+<article class='bai'>
+<b:if cond='data:view.isPost'>
+<script type='application/ld+json'>{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":"<data:post.url.canonical.jsonEscaped/>","headline":"<data:post.title.jsonEscaped/>","image":["<b:if cond='data:blog.postImageUrl'><data:blog.postImageUrl.jsonEscaped/><b:else/>{{CDN}}/chia-se.png</b:if>"],"datePublished":"<data:post.date.iso8601.jsonEscaped/>","dateModified":"<data:post.lastUpdated.iso8601.jsonEscaped/>","inLanguage":"vi","author":{"@type":"Organization","name":"Lịch Ta","url":"<data:blog.canonicalHomepageUrl.jsonEscaped/>"},"publisher":{"@type":"Organization","name":"Lịch Ta","url":"<data:blog.canonicalHomepageUrl.jsonEscaped/>"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lịch Ta","item":"<data:blog.canonicalHomepageUrl.jsonEscaped/>"},{"@type":"ListItem","position":2,"name":"<data:post.title.jsonEscaped/>"}]}]}</script>
+</b:if>
+<nav aria-label='Đường dẫn' class='duong-dan'><a href='/'>Lịch Ta</a><b:if cond='data:view.isPost'><b:loop index='j' values='data:post.labels' var='label'><b:if cond='data:j == 0'> › <a expr:href='data:label.url'><data:label.name/></a></b:if></b:loop></b:if></nav>
+<h1><data:post.title/></h1>
+<b:if cond='data:view.isPost'><p class='meta'>Cập nhật <time expr:datetime='data:post.lastUpdated.iso8601'><b:eval expr='format(data:post.lastUpdated, "d/M/yyyy")'/></time></p></b:if>
+<div class='than-bai post-body entry-content' id='than-bai'><data:post.body/></div>
+<script>(function(){var d=document,s=d.querySelector('#than-bai .sapo'),t=s&amp;&amp;s.textContent.replace(/\s+/g,' ').trim();if(!t)return;[['name','description'],['property','og:description']].forEach(function(k){var m=d.head.querySelector('meta['+k[0]+'="'+k[1]+'"]');if(!m){m=d.createElement('meta');m.setAttribute(k[0],k[1]);d.head.appendChild(m)}m.setAttribute('content',t)})})();</script>
+<b:if cond='data:view.isPost'><div class='chia'><a class='nut' expr:href='&quot;https://www.facebook.com/sharer/sharer.php?u=&quot; + data:post.url.canonical' rel='noopener' target='_blank'>Chia sẻ Facebook</a><button class='nut nut-chep-lk' expr:data-url='data:post.url.canonical' type='button'>Chép link</button></div></b:if>
+</article>
+</b:loop>
+</b:includable>
+</b:widget>
+</b:section>
+</main>
+<aside class='cot-ben'>
+<b:if cond='not data:view.isHomepage'>
+{{COT_BEN}}
+</b:if>
+<b:section class='sidebar' id='sidebar' showaddelement='true'>
+<b:widget id='ContactForm1' locked='false' title='Gửi tin nhắn' type='ContactForm' version='2' visible='true'>
+<b:includable id='main'>
+<b:if cond='data:view.isPage and data:blog.canonicalUrl == data:blog.canonicalHomepageUrl + &quot;p/lien-he.html&quot;'><h2 id='gui-tin'>Gửi tin nhắn</h2><b:include name='content'/></b:if>
+</b:includable>
+<b:includable id='content'>
+<div class='contact-form-widget'><form name='contact-form'>
+<label expr:for='data:widget.instanceId + &quot;_contact-form-name&quot;'>Tên của bạn</label><input class='contact-form-name' expr:id='data:widget.instanceId + &quot;_contact-form-name&quot;' name='name' type='text' value=''/>
+<label expr:for='data:widget.instanceId + &quot;_contact-form-email&quot;'>Email để nhận trả lời</label><input class='contact-form-email' expr:id='data:widget.instanceId + &quot;_contact-form-email&quot;' name='email' type='text' value=''/>
+<label expr:for='data:widget.instanceId + &quot;_contact-form-email-message&quot;'>Nội dung</label><textarea class='contact-form-email-message' expr:id='data:widget.instanceId + &quot;_contact-form-email-message&quot;' name='email-message' rows='5'></textarea>
+<input class='contact-form-button contact-form-button-submit' expr:id='data:widget.instanceId + &quot;_contact-form-submit&quot;' type='button' value='Gửi tin nhắn'/>
+<p class='contact-form-error-message' expr:id='data:widget.instanceId + &quot;_contact-form-error-message&quot;'/><p class='contact-form-success-message' expr:id='data:widget.instanceId + &quot;_contact-form-success-message&quot;'/>
+</form></div>
+</b:includable>
+</b:widget>
+<b:widget id='PopularPosts1' locked='false' title='Đọc nhiều' type='PopularPosts' version='2' visible='true'>
+<b:widget-settings>
+<b:widget-setting name='numItemsToShow'>6</b:widget-setting>
+<b:widget-setting name='showThumbnails'>false</b:widget-setting>
+<b:widget-setting name='showSnippets'>false</b:widget-setting>
+<b:widget-setting name='timeRange'>LAST_MONTH</b:widget-setting>
+</b:widget-settings>
+<b:includable id='main' var='this'>
+<b:if cond='not data:posts.empty and not data:view.isHomepage'><h2><data:title/></h2><ul><b:loop values='data:posts' var='post'><li><a expr:href='data:post.url'><data:post.title/></a></li></b:loop></ul></b:if>
+</b:includable>
+</b:widget>
+<b:widget id='Header1' locked='true' title='Lịch Ta (Tiêu đề)' type='Header' version='2' visible='false'/>
+<b:widget id='BlogSearch1' locked='false' title='Tìm kiếm' type='BlogSearch' version='2' visible='false'/>
+<b:widget id='FeaturedPost1' locked='false' title='Bài đăng nổi bật' type='FeaturedPost' version='2' visible='false'/>
+<b:widget id='BlogArchive1' locked='false' title='Lưu trữ' type='BlogArchive' version='2' visible='false'/>
+<b:widget id='Label1' locked='false' title='Chủ đề' type='Label' version='2' visible='false'/>
+<b:widget id='Attribution1' locked='true' title='' type='Attribution' version='2' visible='false'/>
+<b:widget id='ReportAbuse1' locked='true' title='' type='ReportAbuse' version='2' visible='false'/>
+</b:section>
+</aside>
+</div>
+</div>
+{{CHAN}}
+</body>
+</html>
