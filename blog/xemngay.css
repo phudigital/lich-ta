@@ -30,7 +30,7 @@ button,input,select,textarea{font:inherit;color:inherit}:focus-visible{outline:3
 .dau-trang{background:var(--hoe);border-bottom:3px solid var(--muc)}
 .dau-trang .khung{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;min-height:60px}
 .hieu{display:flex;align-items:center;gap:10px;min-height:48px;font:800 1.55rem/1 var(--tua);color:var(--muc);text-decoration:none}
-.hieu svg{width:29px;height:40px}
+.hieu img{display:block;width:auto;height:52px}
 .nut-menu{margin-left:auto;min-height:44px;padding:0 14px;border:2px solid var(--muc);border-radius:2px;background:none;font-weight:600}.nut-menu[aria-expanded="true"]{background:var(--muc);color:#fff}
 .dieu-huong{display:none;flex-basis:100%;padding:4px 0 12px}.dieu-huong.mo{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;color:inherit;font-size:1rem}
 .dieu-huong a{display:flex;align-items:center;min-height:46px;color:var(--muc);text-decoration:none;font-weight:600}.dieu-huong a:hover{text-decoration:underline;text-decoration-thickness:2px}
@@ -146,7 +146,7 @@ summary{cursor:pointer;min-height:46px;display:list-item;padding:11px 0;font-wei
 .contact-form-widget{max-width:none!important}.contact-form-name,.contact-form-email,.contact-form-email-message{width:100%!important;max-width:none!important;min-height:46px;padding:8px 12px;border:2px solid var(--vach2);border-radius:2px;background:#fff;font:inherit;margin:4px 0 12px}.contact-form-email-message{min-height:140px}.contact-form-button-submit{min-height:46px;padding:0 18px;border:0;border-radius:2px;background:var(--muc);color:#fff;font:600 1rem var(--chu)}
 
 /* Khu làng của ông Đồ Nghiên: dải làng dưới đầu trang, cảnh đầu danh mục, bản đồ làng, lời ông, đồng lúa ở chân trang */
-.hieu span{display:grid;gap:3px}.hieu small{font:600 .8rem/1.2 var(--chu)}
+
 .dau-trang::after{content:"";display:block;height:46px;background:var(--hoe-n) url(tranh/canh/dai-dau-lang.svg) center bottom/auto 42px repeat-x}.trang-chu .dau-trang::after{display:none}
 .loi{position:relative;margin:0;padding:10px 14px;background:var(--mat);color:var(--muc);border:3px solid var(--muc);border-radius:14px 12px 16px 11px;font-size:1rem;line-height:1.5}
 .loi::after{content:"";position:absolute;left:34px;bottom:-13px;width:18px;height:18px;background:inherit;border:solid var(--muc);border-width:0 3px 3px 0;transform:skewX(28deg) rotate(45deg)}

@@ -211,7 +211,7 @@ var XN = (function (DL) {
     return { nam: khach, tuoi: canChiNam(khach), hanh: kh, diem: d, ly: l, ky: l.some(function (x) { return /^(xung|hại)/.test(x); }) };
   }
 
-  return { CAN: CAN, CHI: CHI, THU: THU, VIEC: VIEC, jd: jd, tuJd: tuJd, hopLe: hopLe, sangAm: sangAm, sangDuong: sangDuong, thangNhuan: thangNhuan, canChiNam: canChiNam, menhNam: menhNam,
+  return { kinhDo: kinhDo, CAN: CAN, CHI: CHI, THU: THU, VIEC: VIEC, jd: jd, tuJd: tuJd, hopLe: hopLe, sangAm: sangAm, sangDuong: sangDuong, thangNhuan: thangNhuan, canChiNam: canChiNam, menhNam: menhNam,
     ngay: ngay, thang: thang, homNay: homNay, cham: cham, saoHan: saoHan, xongDat: xongDat };
 })(/*DU_LIEU*/);
 if (typeof module !== 'undefined') module.exports = XN;

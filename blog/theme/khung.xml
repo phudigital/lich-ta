@@ -6,8 +6,11 @@
 <meta content='width=device-width, initial-scale=1' name='viewport'/>
 <meta content='#f3b61f' name='theme-color'/>
 <b:if cond='data:view.isPost'><meta content='article' property='og:type'/><b:else/><meta content='website' property='og:type'/></b:if>
-<b:if cond='not data:blog.postImageUrl'><meta content='{{CDN}}/chia-se.png' property='og:image'/><meta content='1200' property='og:image:width'/><meta content='630' property='og:image:height'/></b:if>
-<b:if cond='data:view.isHomepage and not data:blog.metaDescription'><meta content='Hôm nay là ngày bao nhiêu âm, giờ hoàng đạo nào, hợp việc gì. Lịch âm dương Việt Nam, đổi ngày, xem ngày tốt và văn khấn.' name='description'/></b:if>
+<b:if cond='not data:blog.postImageUrl'><meta content='{{CDN}}/chia-se.png' property='og:image'/><meta content='1200' property='og:image:width'/><meta content='630' property='og:image:height'/><meta content='Lịch Xưa: Xem ngày nay, hiểu chuyện xưa' property='og:image:alt'/></b:if>
+<b:if cond='data:view.isHomepage and not data:blog.metaDescription'><meta content='Hôm nay là ngày bao nhiêu âm, giờ hoàng đạo nào, hợp việc gì. Lịch âm dương Việt Nam, đổi ngày, xem ngày tốt và văn khấn.' name='description'/><meta content='Hôm nay là ngày bao nhiêu âm, giờ hoàng đạo nào, hợp việc gì. Lịch âm dương Việt Nam, đổi ngày, xem ngày tốt và văn khấn.' property='og:description'/></b:if>
+<b:if cond='data:view.isPage and not data:blog.metaDescription'>
+{{MO_TA_TRANG}}
+</b:if>
 <b:if cond='data:view.isHomepage or data:view.isSingleItem'><meta content='max-image-preview:large, max-snippet:-1' name='robots'/></b:if>
 <meta content='summary_large_image' name='twitter:card'/>
 <meta content='Lịch Xưa' property='og:site_name'/>
@@ -15,12 +18,16 @@
 <b:include data='blog' name='all-head-content'/>
 <b:include data='blog' name='google-analytics'/>
 <title><b:if cond='data:view.isHomepage'>Lịch âm hôm nay, xem ngày tốt và giờ hoàng đạo | Lịch Xưa<b:elseif cond='data:view.isError'/>Không tìm thấy trang | Lịch Xưa<b:elseif cond='data:view.isLabelSearch'/><data:view.search.label/> | Lịch Xưa<b:elseif cond='data:view.isSearch and data:view.search.query'/>Tìm “<data:view.search.query/>” | Lịch Xưa<b:elseif cond='data:view.isSearch'/>Tất cả bài viết | Lịch Xưa<b:else/><data:view.title.escaped/> | Lịch Xưa</b:if></title>
-<link href='{{CDN}}/bieu-tuong.png' rel='icon' type='image/png'/>
+<link href='{{CDN}}/bieu-tuong-48.png' rel='icon' sizes='48x48' type='image/png'/>
+<link href='{{CDN}}/bieu-tuong-96.png' rel='icon' sizes='96x96' type='image/png'/>
+<link href='{{CDN}}/bieu-tuong-192.png' rel='icon' sizes='192x192' type='image/png'/>
+<link href='{{CDN}}/bieu-tuong.svg' rel='icon' sizes='any' type='image/svg+xml'/>
+<link href='{{CDN}}/bieu-tuong-180.png' rel='apple-touch-icon' sizes='180x180'/>
 <link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>
 <link href='https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Phudu:wght@600;700;800&amp;display=swap' rel='stylesheet'/>
 <link href='{{CDN}}/xemngay.css' rel='stylesheet'/>
 <script defer='defer' src='{{CDN}}/xemngay.js'></script>
-<b:if cond='data:view.isHomepage'><script type='application/ld+json'>{"@context":"https://schema.org","@type":"WebSite","name":"Lịch Xưa","alternateName":"lichxua.com","url":"<data:blog.canonicalHomepageUrl.jsonEscaped/>","inLanguage":"vi"}</script></b:if>
+<b:if cond='data:view.isHomepage'><script type='application/ld+json'>{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"<data:blog.canonicalHomepageUrl.jsonEscaped/>#website","name":"Lịch Xưa","alternateName":["LichXua.com","lichxua.com"],"url":"<data:blog.canonicalHomepageUrl.jsonEscaped/>","inLanguage":"vi","publisher":{"@id":"<data:blog.canonicalHomepageUrl.jsonEscaped/>#to-chuc"}},{"@type":"Organization","@id":"<data:blog.canonicalHomepageUrl.jsonEscaped/>#to-chuc","name":"Lịch Xưa","url":"<data:blog.canonicalHomepageUrl.jsonEscaped/>","slogan":"Xem ngày nay, hiểu chuyện xưa","logo":{"@type":"ImageObject","url":"{{CDN}}/bieu-tuong.png","width":512,"height":512}}]}</script></b:if>
 <b:skin version='1.0.0'><![CDATA[/* CSS nằm ở CDN: nguon/xemngay.css */]]></b:skin>
 <b:template-skin><![CDATA[body#layout .dau-trang,body#layout .thanh-nay,body#layout .chan-trang,body#layout .dau-muc,body#layout .muc,body#layout nav{display:none}]]></b:template-skin>
 </head>
@@ -61,8 +68,9 @@
 <b:loop values='data:posts' var='post'>
 <article class='bai'>
 <b:if cond='data:view.isPost'>
-<script type='application/ld+json'>{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":"<data:post.url.canonical.jsonEscaped/>","headline":"<data:post.title.jsonEscaped/>","image":["<b:if cond='data:blog.postImageUrl'><data:blog.postImageUrl.jsonEscaped/><b:else/>{{CDN}}/chia-se.png</b:if>"],"datePublished":"<data:post.date.iso8601.jsonEscaped/>","dateModified":"<data:post.lastUpdated.iso8601.jsonEscaped/>","inLanguage":"vi","author":{"@type":"Organization","name":"Lịch Xưa","url":"<data:blog.canonicalHomepageUrl.jsonEscaped/>"},"publisher":{"@type":"Organization","name":"Lịch Xưa","url":"<data:blog.canonicalHomepageUrl.jsonEscaped/>"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lịch Xưa","item":"<data:blog.canonicalHomepageUrl.jsonEscaped/>"},{"@type":"ListItem","position":2,"name":"<data:post.title.jsonEscaped/>"}]}]}</script>
+<script type='application/ld+json'>{"@context":"https://schema.org","@graph":[{"@type":"BlogPosting","mainEntityOfPage":"<data:post.url.canonical.jsonEscaped/>","headline":"<data:post.title.jsonEscaped/>","image":["<b:if cond='data:blog.postImageUrl'><data:blog.postImageUrl.jsonEscaped/><b:else/>{{CDN}}/chia-se.png</b:if>"],"datePublished":"<data:post.date.iso8601.jsonEscaped/>","dateModified":"<data:post.lastUpdated.iso8601.jsonEscaped/>","inLanguage":"vi","author":{"@type":"Organization","name":"Lịch Xưa","url":"<data:blog.canonicalHomepageUrl.jsonEscaped/>"},"publisher":{"@type":"Organization","name":"Lịch Xưa","url":"<data:blog.canonicalHomepageUrl.jsonEscaped/>","logo":{"@type":"ImageObject","url":"{{CDN}}/bieu-tuong.png","width":512,"height":512}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lịch Xưa","item":"<data:blog.canonicalHomepageUrl.jsonEscaped/>"},{"@type":"ListItem","position":2,"name":"<data:post.title.jsonEscaped/>"}]}]}</script>
 </b:if>
+<b:if cond='data:view.isPage'><script type='application/ld+json'>{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"<data:post.url.canonical.jsonEscaped/>","url":"<data:post.url.canonical.jsonEscaped/>","name":"<data:post.title.jsonEscaped/>","inLanguage":"vi","isPartOf":{"@id":"<data:blog.canonicalHomepageUrl.jsonEscaped/>#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lịch Xưa","item":"<data:blog.canonicalHomepageUrl.jsonEscaped/>"},{"@type":"ListItem","position":2,"name":"<data:post.title.jsonEscaped/>"}]}]}</script></b:if>
 <header class='bai-dau'><div><nav aria-label='Đường dẫn' class='duong-dan'><a href='/'>Lịch Xưa</a><b:if cond='data:view.isPost'><b:loop index='j' values='data:post.labels' var='label'><b:if cond='data:j == 0'> › <a expr:href='data:label.url'><data:label.name/></a></b:if></b:loop></b:if></nav>
 <h1><data:post.title/></h1>
 <p class='meta'><span class='ke'></span><b:if cond='data:view.isPost'><span class='cap-nhat'>Cập nhật <time expr:datetime='data:post.lastUpdated.iso8601'><b:eval expr='format(data:post.lastUpdated, "d/M/yyyy")'/></time></span></b:if></p><span class='nhan-bai' hidden='hidden'><b:loop values='data:post.labels' var='nhan'><data:nhan.name/>|</b:loop></span></div><span class='cu' data-cu='giup-tra-lich'></span></header>
