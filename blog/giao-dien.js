@@ -306,10 +306,12 @@
     if ((m = /^(l?)(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/i.exec(p))) { r = { d: +m[4], m: +m[3], y: +m[2] }; if (m[1]) r = XN.sangDuong(r.d, r.m, r.y, false); if (r && XN.hopLe(r.d, r.m, r.y)) location.replace(lk(r)); } else if ((m = /^(\d{4})[-\/](\d{1,2})$/.exec(p)) && +m[2] >= 1 && +m[2] <= 12) location.replace(lk({ d: 1, m: +m[2], y: +m[1] }));
   }
 
+/*CONG_CU_THEM*/
   function chay() {
     duongCu();
     if (!d.documentElement.getAttribute('data-hanh')) d.documentElement.setAttribute('data-hanh', XN.ngay(H.d, H.m, H.y).hanh);
     $$('[data-xn]').forEach(function (g) { var k = KHOI[g.dataset.xn]; if (k) try { k(g); g.classList.add('xong'); } catch (e) { if (window.console) console.error(g.dataset.xn, e); } });
+    $$('[data-tu]').forEach(function (e) { if (e.dataset.tu <= H.y + '-' + ('0' + H.m).slice(-2) + '-' + ('0' + H.d).slice(-2)) e.hidden = false; }); // ô trên kệ hiện từ ngày trang đã lên
     $$('.khan').forEach(khan); loiCu(); quanhLang(); napCu(d);
     $$('[data-nay]').forEach(function (e) { var n = XN.ngay(H.d, H.m, H.y); e.innerHTML = '<b>' + n.thu + ' ' + n.d + '/' + n.m + '</b>, âm lịch ' + n.al.d + '/' + n.al.m + ', ngày ' + n.canChi.ngay; });
     var mn = $('.nut-menu'), nv = $('.dieu-huong'); if (mn && nv) mn.onclick = function () { var m = nv.classList.toggle('mo'); mn.setAttribute('aria-expanded', m); };
