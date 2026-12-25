@@ -248,6 +248,46 @@
         return 'Sinh ' + ngan(n) + ': số chủ đạo ' + t.ten + ' (' + t.buoc.join(' → ') + '), ' + y[0].toLowerCase() + '. Năm cá nhân ' + nam + ': số ' + c.so + '.';
       });
     },
+    'sim-so': function (g) {
+      /* Trong 100 số di động có bao nhiêu số đạt từ n quẻ tốt trở lên, đếm đủ 500 triệu số đầu 03, 05, 07, 08, 09 */
+      var TREN = [100, 98.38, 89.17, 66.94, 37.38, 14.04, 3.12, 0.31], kieu = 'sim', r;
+      function que(q, dong) { for (var v = '', i = 0; i < 6; i++) { var y = 58 - i * 11 - (i > 2 ? 3 : 0), m = dong === i + 1 ? '#d2391f' : MUC; v += q.hao[i] === '1' ? '<path fill="' + m + '" d="M2 ' + y + 'l54-1 1 7-54 1z"/>' : '<path fill="' + m + '" d="M2 ' + y + 'h22l1 7H2zM34 ' + y + 'l22-1 1 7-22 1z"/>'; } return '<svg class="que" viewBox="0 0 59 68" aria-hidden="true">' + v + '</svg>'; }
+      function o(q, nhan, dong) { return '<li>' + que(q, dong) + '<div><small>' + nhan + '</small><b>' + q.ten + '</b>' + moc(q.tot ? 1 : -1, q.tot ? 'Tốt' : 'Xấu') + '<p>' + q.y + '</p></div></li>'; }
+      function sd(s) { return s.slice(0, 4) + ' ' + s.slice(4, 7) + ' ' + s.slice(7); }
+      function dau(x, ten, y) { return '<div class="ts"><div class="ts-so"><small>Quẻ tốt</small><b>' + x.tot + '/' + x.het + '</b></div><div><p class="kq-lon">' + ten + '</p><p>' + (x.tot === x.het ? 'Tất cả các quẻ đều thuộc nhóm tốt.' : 'Có ' + (x.het - x.tot) + ' quẻ sách xếp vào nhóm xấu.') + (y || '') + '</p></div></div>'; }
+      function hai(x) { return '<h3>Quẻ chủ và quẻ biến</h3><ul class="ds-que">' + o(x.chu, 'Quẻ chủ, nói về hiện tại', x.dong) + o(x.bien, 'Quẻ biến, nói về sau này') + '</ul><p class="ghi-chu">Vạch đỏ là hào động, tức vạch đổi từ liền sang đứt hoặc ngược lại để ra quẻ biến.</p>'; }
+      function cachTinh(a) { return '<details><summary>Xem từng bước tính</summary><ol class="ts-buoc">' + a.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></details>'; }
+      function du8(n) { return n + ' chia 8 dư ' + n % 8; }
+      function quai(a, x, b, y, t, dong) { return [a + ', ' + du8(x) + ', ra quái trên', b + ', ' + du8(y) + ', ra quái dưới', 'Tổng ' + t + ' chia 6 dư ' + t % 6 + ', hào động là hào ' + dong + ' tính từ dưới lên']; }
+      function so1(f, kq, xe) {
+        var v = (xe ? f.xe : f.sim).value, x = C.xemSo(v, xe), n = v.replace(/\D/g, '').length;
+        if (!x) { kq.innerHTML = n < (xe ? 4 : 9) ? '<p class="mo">' + (xe ? 'Gõ 4 hoặc 5 chữ số cuối trên biển, bỏ phần mã tỉnh và chữ cái.' : 'Gõ đủ số điện thoại, kết quả hiện ngay ở đây.') + '</p>' : '<p class="loi-nhap">' + (xe ? 'Biển số chỉ nhận 4 hoặc 5 chữ số.' : 'Số điện thoại có 10 chữ số, số bàn có 11. Bạn đếm lại giúp mình.') + '</p>'; return ''; }
+        var ten = xe ? (x.so.length === 5 ? x.so.slice(0, 3) + '.' + x.so.slice(3) : x.so) : sd(x.so), p = TREN[x.tot];
+        kq.innerHTML = dau(x, ten, xe || x.so.length > 10 ? '' : x.tot === 7 ? ' Cứ khoảng 325 số di động mới có một số như vậy.' : x.tot ? ' Cứ 100 số di động thì khoảng ' + Math.round(p) + ' số đạt từ ' + x.tot + ' quẻ tốt trở lên.' : '') + '<h3>' + (xe ? 'Hai' : 'Năm') + ' cặp số</h3><ul class="ds-que">' + x.cap.map(function (q) { return o(q, 'Cặp ' + q.so); }).join('') + '</ul>' + hai(x) +
+          cachTinh(['Lấy ' + (xe ? 'bốn' : 'mười') + ' số cuối, chia từng cặp. Số trước là quái trên, số sau là quái dưới'].concat(quai('Cụm ' + x.truoc + ' cộng lại được ' + x.tongTruoc, x.tongTruoc, 'Cụm ' + x.sau + ' cộng lại được ' + x.tongSau, x.tongSau, x.tong, x.dong)));
+        return (xe ? 'Biển số ' : 'Số ') + ten + ': ' + x.tot + '/' + x.het + ' quẻ tốt. Quẻ chủ ' + x.chu.ten + ', quẻ biến ' + x.bien.ten + '.';
+      }
+      function nhieu(f, kq) {
+        var co = {}, sai = 0, a = [], ds = f.ds.value.split(/[\n,;\t]+/).filter(function (x) { return x.trim(); }); if (!ds.length) { kq.innerHTML = '<p class="mo">Dán danh sách số vào ô trên, mỗi dòng một số.</p>'; return ''; }
+        ds.slice(0, 1000).forEach(function (t) { var x = C.xemSo(t); if (!x) sai++; else if (!co[x.so]) { co[x.so] = 1; a.push(x); } }); a.sort(function (x, y) { return y.tot - x.tot; }); var du = a.filter(function (x) { return x.tot === x.het; }), ra = f.dep.checked ? du : a;
+        kq.innerHTML = '<p>Đã xem ' + a.length + ' số' + (sai ? ', bỏ qua ' + sai + ' dòng không phải số điện thoại' : '') + (ds.length > 1000 ? ', chỉ lấy 1.000 dòng đầu' : '') + '. Có <b>' + du.length + ' số</b> đủ 7 quẻ tốt.</p>' + (ra.length ? bang(['Số', 'Quẻ tốt', 'Quẻ chủ', ''], ra.map(function (x) { var h = ['<b class="so-dt">' + sd(x.so) + '</b>', moc(x.tot === 7 ? 1 : 0, x.tot + '/7'), x.chu.ten, nut + ' gon" data-xem="' + x.so + '">Xem</button>']; if (x.tot === 7) h.lop = 'noi'; return h; })) : '<p class="ghi-chu">Chưa có số nào đủ 7 quẻ tốt. Cứ khoảng 325 số di động mới có một số như vậy. Bạn bỏ dấu tích để xem các số còn lại.</p>');
+        return ra.slice(0, 50).map(function (x) { return sd(x.so) + ': ' + x.tot + '/7'; }).join('\n');
+      }
+      function ten(a, b, na, nb, kq) {
+        var x = C.xemTen(a, b); if (!x) { kq.innerHTML = '<p class="mo">Bạn điền cả hai ô nhé.</p>'; return ''; } var t = sach(a.trim() + ' ' + b.trim());
+        kq.innerHTML = dau(x, t) + hai(x) + cachTinh(quai(na + ' có ' + x.a + ' chữ cái', x.a, nb + ' có ' + x.b + ' chữ cái', x.b, x.tong, x.dong)); return a.trim() + ' ' + b.trim() + ': quẻ chủ ' + x.chu.ten + ', quẻ biến ' + x.bien.ten + '.';
+      }
+      r = dung(g, '<div class="rong">' + tab([['sim', 'Số điện thoại'], ['ds', 'Lọc nhiều số'], ['xe', 'Biển số xe'], ['cty', 'Tên công ty'], ['ten', 'Họ tên']], 'sim') + '</div><label class="rong" data-k="sim">Số điện thoại<input class="so-to" name="sim" type="tel" inputmode="tel" maxlength="20" autocomplete="off" value="0912 345 678"></label>' +
+        '<label class="rong" data-k="ds" hidden>Danh sách số, mỗi dòng một số<textarea name="ds" rows="6" inputmode="tel" placeholder="0912 345 678&#10;0987 654 321"></textarea></label><label class="tich rong" data-k="ds" hidden><input type="checkbox" name="dep"> Chỉ hiện số đủ 7 quẻ tốt</label>' +
+        '<label class="rong" data-k="xe" hidden>Phần số trên biển, 4 hoặc 5 số<input class="so-to" name="xe" inputmode="numeric" maxlength="7" autocomplete="off" value="123.45"></label>' +
+        '<label data-k="cty" hidden>Cụm chữ thứ nhất<input name="c1" maxlength="60" autocomplete="off" placeholder="An Phú"></label><label data-k="cty" hidden>Cụm chữ thứ hai<input name="c2" maxlength="60" autocomplete="off" placeholder="Hưng Thịnh"></label><p class="mo rong" data-k="cty" hidden>Tên có số tiếng chẵn thì chia đôi. Tên lẻ thì cụm đầu ít hơn một tiếng.</p>' +
+        '<label data-k="ten" hidden>Họ<input name="t1" maxlength="30" autocomplete="off" placeholder="Nguyễn"></label><label data-k="ten" hidden>Chữ đệm và tên<input name="t2" maxlength="60" autocomplete="off" placeholder="Văn An"></label>', function (f, kq) {
+        return kieu === 'ds' ? nhieu(f, kq) : kieu === 'cty' ? ten(f.c1.value, f.c2.value, 'Cụm thứ nhất', 'Cụm thứ hai', kq) : kieu === 'ten' ? ten(f.t1.value, f.t2.value, 'Họ', 'Chữ đệm và tên', kq) : so1(f, kq, kieu === 'xe');
+      });
+      function doi(k) { kieu = k; $$('[data-k]', r.f).forEach(function (x) { x.hidden = x.dataset.k !== k; }); r.lam(); }
+      tabs(g, '', doi);
+      $('.kq', g).onclick = function (e) { var b = e.target.closest('[data-xem]'); if (!b) return; r.f.sim.value = sd(b.dataset.xem); $('[data-v="sim"]', g).click(); g.scrollIntoView({ block: 'start' }); };
+    },
     'cung-sao': function (g) {
       dung(g, oNgay('n', 'Ngày sinh dương lịch', { d: 15, m: 6, y: 1990 }), function (f, kq) {
         var n = lay(f, 'n'); if (!n) { kq.innerHTML = SAI; return ''; } var s = C.cungSao(n.d, n.m, n.y), a = am(n), p = s.giap;

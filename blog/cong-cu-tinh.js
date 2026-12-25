@@ -187,5 +187,35 @@ XN.cc = (function (X) {
     })), ['END:VCALENDAR']).join('\r\n');
   }
 
-  return { CUNG: CUNG, SAO: SAO, TRUNG_KHI: TRUNG_KHI, LO_BAN: LO_BAN, cungPhi: cungPhi, batTrach: batTrach, hopCung: hopCung, loBan: loBan, soDep: soDep, thanSo: thanSo, namCaNhan: namCaNhan, cungSao: cungSao, amNam: amNam, mocGio: mocGio, dayThang: dayThang, ngayLe: ngayLe, khoang: khoang, congNgay: congNgay, congThang: congThang, congLam: congLam, tuanISO: tuanISO, hopTuoi: hopTuoi, namSinhCon: namSinhCon, tuoi: tuoi, ics: ics };
+  /* ---------- Xem số theo Kinh Dịch (sim, biển số, tên). QUE xếp theo [quái dưới][quái trên], thứ tự Khôn Càn Đoài Ly Chấn Tốn Khảm Cấn. Dấu + là quẻ xếp nhóm tốt. ---------- */
+  var QUAI = [['Khôn', 'Địa', '000'], ['Càn', 'Thiên', '111'], ['Đoài', 'Trạch', '110'], ['Ly', 'Hỏa', '101'], ['Chấn', 'Lôi', '100'], ['Tốn', 'Phong', '011'], ['Khảm', 'Thủy', '010'], ['Cấn', 'Sơn', '001']];
+  var QUE = [
+    '+Khôn:Đất rộng chở được muôn vật. Mềm mỏng, thuận theo lẽ phải thì có lợi.|Bĩ:Trên dưới không thông, mỗi người một ý, việc dễ tắc.|+Tụy:Người và của tụ về một chỗ, đông vui.|+Tấn:Mặt trời lên khỏi mặt đất, cứ thế mà tiến.|Dự:Vui vẻ đấy, nhưng cần phòng trước kẻo mải vui.|Quan:Đứng nhìn, xem xét. Hợp quan sát hơn là bắt tay làm.|+Tỷ:Gần gũi, chọn được bạn tốt để đi cùng.|Bác:Hao mòn từng lớp như lá rụng, người thân dễ xa.',
+    '+Thái:Trời đất giao hòa, trên dưới hiểu nhau, việc thông.|+Càn:Khởi đầu mạnh mẽ, bền bỉ, đi tới nơi tới chốn.|Quải:Đến lúc phải dứt khoát, cắt bỏ cái cũ.|+Đại Hữu:Có nhiều, giàu có mà rộng lòng.|+Đại Tráng:Sức đang lên, ý chí vững, có chủ kiến.|Tiểu Súc:Mây dày chưa mưa, còn vướng, chưa đồng lòng.|+Nhu:Biết chờ đúng lúc, vui vẻ đợi thời.|+Đại Súc:Tích trữ được nhiều, dành dụm có chỗ.',
+    '+Lâm:Người trên gần gũi, che chở người dưới.|+Lý:Đi đứng có khuôn phép, qua chỗ khó vẫn an toàn.|Đoài:Vui miệng, khéo nói, coi chừng lời qua tiếng lại.|Khuê:Hai bên trái ý, mỗi người ngó một hướng.|Quy Muội:Vội vàng, danh phận chưa rõ, dễ rối.|+Trung Phu:Lòng thành thật, được người tin.|Tiết:Phải dè sẻn, giữ chừng mực.|Tổn:Bớt đi, chịu thiệt trước một phần.',
+    'Minh Di:Ánh sáng bị che, nên giữ mình kín đáo.|+Đồng Nhân:Cùng chí hướng, nhiều người góp tay.|Cách:Thay cũ đổi mới, còn nhiều xáo trộn.|Ly:Sáng rực nhưng phải bám vào chỗ khác mới bền.|+Phong:Được mùa, đầy đủ, đông người chung sức.|+Gia Nhân:Trong nhà êm ấm, việc nảy nở dần.|+Ký Tế:Việc đã xong, đâu vào đấy.|Bí:Đẹp ở vẻ ngoài, còn thiếu phần gốc.',
+    '+Phục:Đi rồi trở lại, khởi đầu mới sau lúc vắng.|Vô Vọng:Chuyện ngoài ý muốn, làm bừa thì gặp rắc rối.|Tùy:Đi theo người khác, hay dời đổi, thiếu chủ kiến.|Phệ Hạp:Có vật cản ở giữa, phải cắn đứt mới thông.|+Chấn:Sấm động, bừng tỉnh, khởi sự hăng hái.|+Ích:Được thêm lợi, có người giúp.|Truân:Mầm mới nhú, buổi đầu vất vả.|+Di:Nuôi dưỡng, chăm chút, bồi bổ.',
+    'Thăng:Leo từng bậc, muốn lên phải tốn sức.|Cấu:Gặp gỡ bất ngờ, chưa biết hay dở.|Đại Quá:Gánh quá nặng, đòn xà cong xuống.|+Đỉnh:Vạc ba chân đứng vững, rèn luyện thành tài.|+Hằng:Lâu bền như nghĩa vợ chồng.|Tốn:Luồn theo chiều gió, hay do dự.|Tỉnh:Giếng ở yên một chỗ, tĩnh nhiều hơn động.|Cổ:Việc cũ hư hỏng, phải sửa lại từ đầu.',
+    '+Sư:Đông người một lòng, có người dẫn dắt.|Tụng:Tranh cãi, giấy tờ kiện cáo.|Khốn:Đầm cạn nước, tạm thời thiếu thốn.|Vị Tế:Việc còn dở dang, chưa qua hết sông.|Giải:Gỡ được nút thắt, nhưng cũng dễ tan ra.|Hoán:Gió thổi mặt nước, lan ra, phân tán.|Khảm:Nước sâu, hết chỗ khó này tới chỗ khó khác.|Mông:Còn mờ mịt, cần người chỉ dạy.',
+    'Khiêm:Khiêm nhường, lùi về giữ mình.|Độn:Lui về ở ẩn, tránh va chạm.|+Hàm:Hai bên cảm mến, hiểu ý nhau.|Lữ:Thân ở trọ, nay đây mai đó.|Tiểu Quá:Việc nhỏ thì được, việc lớn chưa tới.|+Tiệm:Đi chậm từng bước mà chắc.|Kiển:Đường núi khó đi, vướng chân.|Cấn:Dừng lại, đứng yên chờ lúc khác.'
+  ].map(function (h) { return h.split('|').map(function (x) { var i = x.indexOf(':'), t = x[0] === '+'; return { que: x.slice(t ? 1 : 0, i), tot: t, y: x.slice(i + 1) }; }); });
+  function tongSo(s) { for (var t = 0, i = 0; i < s.length; i++) t += +s[i]; return t; }
+  /* hào ghi từ dưới lên, 1 là vạch liền, 0 là vạch đứt */
+  function lapQue(tren, duoi) { var a = QUAI[tren % 8], b = QUAI[duoi % 8], q = QUE[duoi % 8][tren % 8]; return { ten: a === b ? 'Thuần ' + a[0] : a[1] + ' ' + b[1] + ' ' + q.que, tot: q.tot, y: q.y, hao: b[2] + a[2], tren: a[0], duoi: b[0] }; }
+  function chuBien(tren, duoi, tong) {
+    var d = tong % 6 || 6, c = lapQue(tren, duoi), h = c.hao.split(''); h[d - 1] = h[d - 1] === '1' ? '0' : '1'; h = h.join('');
+    function tim(b) { for (var i = 0; i < 8; i++) if (QUAI[i][2] === b) return i; }
+    return { chu: c, bien: lapQue(tim(h.slice(3)), tim(h.slice(0, 3))), dong: d };
+  }
+  function xemSo(s, xe) {
+    s = String(s).replace(/\D/g, ''); if (!xe && s.length === 11 && s.slice(0, 2) === '84') s = '0' + s.slice(2); if (!xe && s.length === 9) s = '0' + s;
+    var L = s.length, c = [], i; if (xe ? L !== 4 && L !== 5 : L !== 10 && L !== 11) return null;
+    for (i = L - (xe ? 4 : 10); i < L; i += 2) { var q = lapQue(+s[i], +s[i + 1]); q.so = s.substr(i, 2); c.push(q); }
+    var n = xe ? L - 2 : 5, a = s.slice(0, n), b = s.slice(n), r = chuBien(tongSo(a), tongSo(b), tongSo(s)), het = c.concat([r.chu, r.bien]);
+    return { so: s, cap: c, truoc: a, sau: b, tongTruoc: tongSo(a), tongSau: tongSo(b), tong: tongSo(s), chu: r.chu, bien: r.bien, dong: r.dong, tot: het.filter(function (x) { return x.tot; }).length, het: het.length };
+  }
+  function demChu(s) { return (String(s).normalize('NFC').match(/[0-9A-Za-zÀ-ỹ]/g) || []).length; }
+  function xemTen(a, b) { var x = demChu(a), y = demChu(b); if (!x || !y) return null; var r = chuBien(x, y, x + y); r.a = x; r.b = y; r.tong = x + y; r.tot = r.chu.tot + r.bien.tot; r.het = 2; return r; }
+
+  return { CUNG: CUNG, SAO: SAO, TRUNG_KHI: TRUNG_KHI, LO_BAN: LO_BAN, cungPhi: cungPhi, batTrach: batTrach, hopCung: hopCung, loBan: loBan, soDep: soDep, thanSo: thanSo, namCaNhan: namCaNhan, cungSao: cungSao, amNam: amNam, mocGio: mocGio, dayThang: dayThang, ngayLe: ngayLe, khoang: khoang, congNgay: congNgay, congThang: congThang, congLam: congLam, tuanISO: tuanISO, hopTuoi: hopTuoi, namSinhCon: namSinhCon, tuoi: tuoi, ics: ics, lapQue: lapQue, xemSo: xemSo, xemTen: xemTen };
 })(XN);
