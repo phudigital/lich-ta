@@ -113,6 +113,9 @@
 <b:widget id='BlogArchive1' locked='false' title='Lưu trữ' type='BlogArchive' version='2' visible='false'/>
 <b:widget id='Label1' locked='false' title='Chủ đề' type='Label' version='2' visible='false'/>
 <b:widget id='Attribution1' locked='true' title='' type='Attribution' version='2' visible='false'/>
+<b:widget id='Profile1' locked='true' title='' type='Profile' version='2' visible='false'>
+<b:includable id='main'><b:if cond='false'><p/></b:if></b:includable>
+</b:widget>
 <b:widget id='ReportAbuse1' locked='true' title='' type='ReportAbuse' version='2' visible='false'/>
 </b:section>
 <b:if cond='not data:view.isHomepage'>
