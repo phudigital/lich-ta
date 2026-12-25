@@ -115,6 +115,9 @@
 <b:widget id='Attribution1' locked='true' title='' type='Attribution' version='2' visible='false'/>
 <b:widget id='ReportAbuse1' locked='true' title='' type='ReportAbuse' version='2' visible='false'/>
 </b:section>
+<b:if cond='not data:view.isHomepage'>
+{{COT_CUOI}}
+</b:if>
 </aside>
 </div>
 </div>
