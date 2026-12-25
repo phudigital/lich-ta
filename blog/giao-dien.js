@@ -103,11 +103,18 @@
       '<div class="to-ngay"><div class="to-duong"><p class="to-thu">' + n.thu + '</p><p class="to-so">' + n.d + '</p><span>tháng ' + n.m + '</span></div>' +
       '<div class="to-am"><small>Âm lịch</small><b>' + n.al.d + '</b><span>tháng ' + (n.al.m === 1 ? 'Giêng' : n.al.m === 12 ? 'Chạp' : n.al.m) + (n.al.nhuan ? ' nhuận' : '') + '</span></div></div>' + (le ? '<p class="to-le">' + le + '</p>' : '') +
       '<figure class="to-tranh"><div class="tranh" data-tranh="' + CON[n.chi] + '" data-mau="' + k + '"></div><figcaption>' + trang(n) + 'Ngày ' + n.canChi.ngay + '</figcaption></figure>' +
-      '<div class="to-kq"><span class="dau ' + g.lop + '">' + g.ten + '</span><span class="muc-in" aria-hidden="true">' + ['d', 'v', 'x', 'c'].map(function (m) { return '<i' + (NOI[k][2].indexOf(m) >= 0 ? ' class="' + m + '"' : '') + '></i>'; }).join('') + '</span><small>Tranh càng nhiều màu, cờ làng kéo càng nhiều thì ngày càng hợp nhiều việc.</small></div>' +
+      '<div class="to-kq" title="Tranh càng nhiều màu, cờ làng kéo càng nhiều thì ngày càng hợp nhiều việc."><span class="dau ' + g.lop + '">' + g.ten + '</span><span class="muc-in" aria-hidden="true">' + ['d', 'v', 'x', 'c'].map(function (m) { return '<i' + (NOI[k][2].indexOf(m) >= 0 ? ' class="' + m + '"' : '') + '></i>'; }).join('') + '</span></div>' + gioTo(n) +
       '<div class="to-cu"><span class="cu" data-cu="' + NOI[k][0] + '"></span><p>' + NOI[k][1] + '</p></div>' +
       '<dl><div><dt>Tháng</dt><dd>' + n.canChi.thang + '</dd></div><div><dt>Năm</dt><dd>' + n.canChi.nam + '</dd></div><div><dt>Tiết khí</dt><dd>' + n.tiet + '</dd></div></dl></div>';
   }
-  function gioHD(n) { return '<ul class="gio">' + n.gioHD.map(function (h) { return '<li><b>' + h.chi + '</b><span>' + h.gio.replace('-', '–') + 'h</span></li>'; }).join('') + '</ul>'; }
+  /* Giờ hoàng đạo kèm can chi, in thẳng trên tờ lịch; xem hôm nay thì ghi thêm giờ đang chạy. Can giờ tính từ can giờ Tý đầu ngày. */
+  function gioTo(n) {
+    var can = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'], dau = can.indexOf(n.gioDau.split(' ')[0]), bay = XN.homNay(),
+      nay = n.d === bay.d && n.m === bay.m && n.y === bay.y, k = nay ? Math.floor(((bay.h + 1) % 24) / 2) : -1, khuya = nay && bay.h === 23;
+    var chiSo = n.lucNham.map(function (h) { return h.chi; });
+    return '<div class="to-gio"><p><span>Giờ hoàng đạo</span>' + (nay ? '<b>Bây giờ: giờ ' + can[(dau + k + (khuya ? 12 : 0)) % 10] + ' ' + chiSo[k] + '</b>' : '<b>Giờ đầu ngày: ' + n.gioDau + '</b>') + '</p><ul>' +
+      n.gioHD.map(function (h) { var i = chiSo.indexOf(h.chi); return '<li' + (i === k && !khuya ? ' class="nay"' : '') + '><small>' + can[(dau + i) % 10] + '</small><b>' + h.chi + '</b><span>' + h.gio.replace('-', '–') + 'h</span></li>'; }).join('') + '</ul></div>';
+  }
   /* Ba tấm gập dưới tờ lịch: lúc đóng vẫn thấy icon của việc hợp, việc tránh; mở ra mới đọc chữ */
   function chiTiet(n) {
     var g = danhGia(n), ngoai = [ic('loai-ngay') + (n.hoangDao ? 'Hoàng đạo' : 'Hắc đạo'), ic('truc') + 'Trực ' + n.truc, ic('sao') + 'Sao ' + n.sao, ic(HANH[n.hanh]) + 'Mệnh ' + n.hanh];
@@ -155,11 +162,11 @@
     'hom-nay': function (g) {
       var c = docNgay(Q.ngay) || { d: H.d, m: H.m, y: H.y }, theoThang;
       g.innerHTML = '<div class="hn"><div class="hn-to"><p class="hn-cau" aria-live="polite"></p><div data-to></div><div class="hn-nut">' + nut + '" data-l="-1">‹ Hôm trước</button>' + nut + ' chinh" data-l="0">Hôm nay</button>' + nut + '" data-l="1">Hôm sau ›</button></div>' +
-        '<label class="hn-chon">Xem ngày khác <input type="date" min="1900-01-01" max="2100-12-31"></label></div><div class="hn-trai"><div class="o" data-thang></div><section class="o"><h2 class="co-ic">' + ic('gio-tot', 36) + 'Giờ hoàng đạo</h2><div data-gio></div></section></div><div class="hn-gap" data-ct></div></div>';
+        '<label class="hn-chon">Xem ngày khác <input type="date" min="1900-01-01" max="2100-12-31"></label></div><div class="hn-gap" data-ct></div><div class="hn-trai"><div class="o" data-thang></div></div></div>';
       function ve(dau) {
         var n = XN.ngay(c.d, c.m, c.y), k = cach(c);
         $('.hn-cau', g).innerHTML = '<b>' + noi(k) + '</b>: ' + n.thu + ', ' + ngan(n) + ', ' + tenAm(n.al) + ' năm ' + n.canChi.nam + '.';
-        $('[data-to]', g).innerHTML = toLich(n); napTranh(g); napCu(g); canhLang(soMau(danhGia(n))); $('[data-gio]', g).innerHTML = gioHD(n); var o = $('[data-ct]', g), mo = $$('details', o).map(function (x) { return x.open; }); o.innerHTML = chiTiet(n); $$('details', o).forEach(function (x, i) { x.open = !!mo[i]; }); $('input[type=date]', g).value = iso(c);
+        $('[data-to]', g).innerHTML = toLich(n); napTranh(g); napCu(g); canhLang(soMau(danhGia(n))); var o = $('[data-ct]', g), mo = $$('details', o).map(function (x) { return x.open; }); o.innerHTML = chiTiet(n); $$('details', o).forEach(function (x, i) { x.open = !!mo[i]; }); $('input[type=date]', g).value = iso(c);
         d.documentElement.setAttribute('data-hanh', n.hanh);
         if (!dau) try { history.replaceState(null, '', k === 0 ? location.pathname : lk(c)); } catch (e) {}
       }
