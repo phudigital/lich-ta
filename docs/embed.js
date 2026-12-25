@@ -1,4 +1,4 @@
-/* Mã nhúng Lịch Ta: giữ nguyên các thuộc tính data-* của bản PHP cũ. */
+/* Mã nhúng Lịch Xưa: giữ nguyên các thuộc tính data-* của bản PHP cũ. */
 (function () {
   var script = document.currentScript || document.scripts[document.scripts.length - 1];
   if (!script) return;

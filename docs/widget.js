@@ -3,7 +3,7 @@
   'use strict';
   var d = document, g = d.getElementById('lich'), H = XN.homNay(), Q = new URLSearchParams(location.search);
   var TEN = ['', 'Một', 'Hai', 'Ba', 'Tư', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Chín', 'Mười', 'Mười Một', 'Mười Hai'];
-  var SITE = 'https://xemngay.io.vn/';
+  var SITE = 'https://www.lichxua.com/';
   function so(ten, md, min, max) { var v = parseInt(Q.get(ten), 10); return v >= min && v <= max ? v : md; }
   var m = so('month', H.m, 1, 12), y = so('year', H.y, 1900, 2100), ngayChon = so('day', H.d, 1, 31);
   while (!XN.hopLe(ngayChon, m, y)) ngayChon--;
@@ -28,7 +28,7 @@
   function ve() {
     var n = XN.ngay(chon.d, chon.m, chon.y), l = le(n);
     d.documentElement.setAttribute('data-hanh', n.hanh);
-    g.innerHTML = '<header><a class="hieu" href="' + SITE + '" target="_blank" rel="noopener"><span aria-hidden="true">Ta</span><span><strong>Lịch Ta</strong><small>Âm lịch Việt Nam</small></span></a>' +
+    g.innerHTML = '<header><a class="hieu" href="' + SITE + '" target="_blank" rel="noopener"><span aria-hidden="true">Xưa</span><span><strong>Lịch Xưa</strong><small>Âm lịch Việt Nam</small></span></a>' +
       '<nav><button type="button" data-b="-1" aria-label="Tháng trước">‹</button><button type="button" data-b="0">Nay</button><button type="button" data-b="1" aria-label="Tháng sau">›</button></nav></header>' +
       '<div class="tieu"><strong>Tháng ' + TEN[m] + ' ' + y + '</strong><span>' + n.al.d + '/' + n.al.m + (n.al.nhuan ? ' nhuận' : '') + ' âm lịch</span></div>' + luoi() +
       '<section class="tom" aria-live="polite"><div class="dau-tom"><span>' + n.d + '/' + n.m + '</span><strong>Ngày ' + n.canChi.ngay + '</strong><em class="' + (n.hoangDao ? 'tot' : '') + '">' + (n.hoangDao ? 'Hoàng đạo' : 'Hắc đạo') + '</em></div>' +

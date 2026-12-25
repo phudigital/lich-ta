@@ -1,4 +1,4 @@
-/* Lịch Ta: trang sách lịch của cụ đồ, in theo lối tranh Đông Hồ (nét đen, năm màu phẳng, giấy điệp). Hình ở tranh/ (vẽ bằng cong-cu/ve-tranh.mjs), hình cụ ở cu-do/.
+/* Lịch Xưa: trang sách lịch của cụ đồ, in theo lối tranh Đông Hồ (nét đen, năm màu phẳng, giấy điệp). Hình ở tranh/ (vẽ bằng cong-cu/ve-tranh.mjs), hình cụ ở cu-do/.
    Màu phụ của tờ lịch đổi theo ngũ hành của ngày: html[data-hanh]. */
 :root{--giay:#f3f4ee;--mat:#fdfdf9;--muc:#1b1a18;--muc2:#403d37;--mo:#625e55;--vach:#d6d7ca;--vach2:#85836f;--hoe:#f3b61f;--hoe-n:#fcefc4;--do:#b3261a;--la:#1f6b52;--la-n:#dcebdf;--cham:#27466b;--cham-n:#dfe7ee;--nau:#7a3322;--nhan:var(--hoe);--nhan-c:var(--muc);--chu:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;--tua:"Phudu","Be Vietnam Pro",system-ui,sans-serif;
 --khac:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cpath fill='%231b1a18' fill-rule='evenodd' d='M1 2L30 1 62 2 92 0 119 1 120 30 119 60 120 92 119 119 88 120 58 119 28 120 1 119 0 90 1 58 0 28zM8 8L7 34 8 62 6 90 8 112 34 113 60 112 90 114 112 112 114 88 112 60 113 32 112 8 86 7 60 8 32 6z'/%3E%3C/svg%3E");

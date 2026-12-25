@@ -1,4 +1,4 @@
-/* Bộ tính lịch xemngay.io.vn. Âm lịch theo thuật toán Hồ Ngọc Đức, múi giờ 7; bảng tra xuất từ bản PHP. */
+/* Bộ tính lịch lichxua.com. Âm lịch theo thuật toán Hồ Ngọc Đức, múi giờ 7; bảng tra xuất từ bản PHP. */
 var XN = (function (DL) {
   'use strict';
   var F = Math.floor, PI = Math.PI, TZ = 7, S = Math.sin;
