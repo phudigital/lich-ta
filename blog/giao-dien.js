@@ -257,7 +257,7 @@
   /* Chú thích nổi khi rê chuột hoặc tab tới một ô ngày. Màn hình chạm thì bấm ô, tóm tắt hiện bên dưới. */
   function chuThich(khung, vung) {
     var h = d.createElement('div'), a = null;
-    h.className = 'noi-chu'; h.id = 'noi-chu'; h.setAttribute('role', 'tooltip'); h.hidden = true; khung.appendChild(h);
+    h.className = 'chu-bong'; h.id = 'chu-bong'; h.setAttribute('role', 'tooltip'); h.hidden = true; khung.appendChild(h);
     function an() { h.hidden = true; if (a) a.removeAttribute('aria-describedby'); a = null; }
     function hien(o) {
       if (o === a) return;
