@@ -123,14 +123,20 @@
       '<div class="to-cu"><span class="cu" data-cu="' + NOI[k][0] + '"></span><p>' + NOI[k][1] + '</p></div>' +
       '<dl><div><dt>Tháng</dt><dd>' + n.canChi.thang + '</dd></div><div><dt>Năm</dt><dd>' + n.canChi.nam + '</dd></div><div><dt>Tiết khí</dt><dd>' + n.tiet + '</dd></div></dl></div>';
   }
-  /* Giờ hoàng đạo kèm can chi, in thẳng trên tờ lịch; xem hôm nay thì ghi thêm giờ đang chạy. Can giờ tính từ can giờ Tý đầu ngày. */
+  /* Giờ hoàng đạo kèm can chi, in thẳng trên tờ lịch; xem hôm nay thì ghi thêm giờ hiện tại. Can giờ tính từ can giờ Tý đầu ngày; từ 23 giờ là giờ Tý của ngày sau nên can cộng 12. */
   function gioTo(n) {
     var can = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'], dau = can.indexOf(n.gioDau.split(' ')[0]), bay = XN.homNay(),
       nay = n.d === bay.d && n.m === bay.m && n.y === bay.y, k = nay ? Math.floor(((bay.h + 1) % 24) / 2) : -1, khuya = nay && bay.h === 23;
     var chiSo = n.lucNham.map(function (h) { return h.chi; });
-    return '<div class="to-gio"><p><span>Giờ hoàng đạo</span>' + '<b>Giờ đầu ngày: ' + n.gioDau + '</b>' + '</p><ul>' +
+    return '<div class="to-gio"' + (nay ? ' data-gio="' + n.d + '-' + n.m + '-' + n.y + '"' : '') + '><p><span>Giờ hoàng đạo</span>' + (nay ? '<b>Giờ hiện tại: ' + can[(dau + (khuya ? 12 : k)) % 10] + ' ' + chiSo[k] + '</b>' : '') + '</p><ul>' +
       n.gioHD.map(function (h) { var i = chiSo.indexOf(h.chi); return '<li' + (i === k && !khuya ? ' class="nay"' : '') + '><small>' + can[(dau + i) % 10] + '</small><b>' + h.chi + '</b><span>' + h.gio.replace('-', '–') + 'h</span></li>'; }).join('') + '</ul></div>';
   }
+  /* Trang mở lâu thì giờ hiện tại và ô giờ đang chạy tự đổi theo */
+  function nhipGio() {
+    $$('.to-gio[data-gio]').forEach(function (e) { var x = docNgay(e.dataset.gio), h = x && gioTo(XN.ngay(x.d, x.m, x.y)); if (h && h !== e.outerHTML) e.outerHTML = h; });
+  }
+  setInterval(nhipGio, 20000);
+  d.addEventListener('visibilitychange', function () { if (!d.hidden) nhipGio(); });
   /* Ba tấm gập dưới tờ lịch: lúc đóng vẫn thấy icon của việc hợp, việc tránh; mở ra mới đọc chữ */
   var moTam = {}; /* thẻ việc nào đang mở, giữ khi đổi ngày */
   d.addEventListener('toggle', function (e) { var t = e.target; if (t.matches && t.matches('details.tam')) moTam[t.dataset.tam] = t.open; }, true);
