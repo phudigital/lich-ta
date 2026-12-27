@@ -50,3 +50,17 @@ test('ngày hợp tuổi: bảng xếp, xung tuổi luôn tránh, xấu nhất l
   as.ok(Math.max(...nhat.filter(h => h.qh === 'sinh').map(h => h.bac)) < Math.min(...nhat.filter(h => h.qh === 'cung').map(h => h.bac)));
   for (let y = 1930; y <= 2030; y++) as.ok(X.hopNguoi(NAM[0], y).muc);
 });
+test('chọn ngày có xét mệnh: không nhập năm sinh thì y như cũ', () => {
+  for (const n of NAM) for (const v in X.VIEC) as.deepEqual(X.chamNguoi(n, v), X.cham(n, v));
+});
+test('chọn ngày có xét mệnh: chỉ ngày nên chọn mà khắc người mới hạ xuống dùng được', () => {
+  let ha = 0;
+  for (const s of [1984, 1986, 1988, 1990, 1996]) for (const n of NAM) for (const v in X.VIEC) {
+    const c = X.cham(n, v, s), k = X.chamNguoi(n, v, s), h = X.hopNguoi(n, s), phaiHa = c.muc === 'nen' && h.qh === 'khac';
+    as.equal(k.muc, phaiHa ? 'duoc' : c.muc); as.equal(!!k.ha, phaiHa); as.equal(k.diem, c.diem); as.deepEqual(k.tranh, c.tranh); as.deepEqual([k.qh, k.hanh, k.menh], [h.qh, h.hanh, h.menh]); ha += phaiHa;
+  }
+  as.ok(ha > 0);
+});
+test('chọn ngày có xét mệnh: 11/7/2027 khai trương, ngày Mộc khắc người mệnh Thổ 1990', () => {
+  const n = X.ngay(11, 7, 2027); as.equal(X.chamNguoi(n, 'khai-truong', 1990).muc, 'duoc'); as.equal(X.chamNguoi(n, 'khai-truong').muc, 'nen');
+});

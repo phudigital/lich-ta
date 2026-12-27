@@ -230,6 +230,13 @@ var XN = (function (DL) {
     if (xung && m < 5) m = 5;
     return { muc: MUC_NGUOI[m], m: m, bac: m * 10 + QH.indexOf(qh), qh: qh, hanh: h, menh: me, xung: xung, dg: dg };
   }
+  /* Chọn ngày theo việc, có xét mệnh: điểm giữ như cham(), chỉ ngày "nên chọn" mà khắc người thì hạ xuống "dùng được" (ha = true). Không có năm sinh thì y như cham(). */
+  function chamNguoi(n, viec, namSinh) {
+    var c = cham(n, viec, namSinh); if (!namSinh) return c;
+    var h = hopNguoi(n, namSinh); c.qh = h.qh; c.hanh = h.hanh; c.menh = h.menh;
+    if (c.muc === 'nen' && h.qh === 'khac') { c.muc = 'duoc'; c.ha = true; }
+    return c;
+  }
   /* Chấm tuổi xông đất: so khách với gia chủ và với năm mới. */
   function xongDat(khach, chu, nam) {
     var d = 0, l = [], kc = mod(khach + 8, 12), kh = menhNam(khach).hanh;
@@ -244,6 +251,6 @@ var XN = (function (DL) {
   }
 
   return { kinhDo: kinhDo, CAN: CAN, CHI: CHI, THU: THU, VIEC: VIEC, jd: jd, tuJd: tuJd, hopLe: hopLe, sangAm: sangAm, sangDuong: sangDuong, thangNhuan: thangNhuan, canChiNam: canChiNam, menhNam: menhNam,
-    ngay: ngay, thang: thang, homNay: homNay, cham: cham, danhGia: danhGia, hopNguoi: hopNguoi, TT: TT, saoHan: saoHan, xongDat: xongDat };
+    ngay: ngay, thang: thang, homNay: homNay, cham: cham, danhGia: danhGia, hopNguoi: hopNguoi, chamNguoi: chamNguoi, TT: TT, saoHan: saoHan, xongDat: xongDat };
 })(/*DU_LIEU*/);
 if (typeof module !== 'undefined') module.exports = XN;

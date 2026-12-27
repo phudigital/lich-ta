@@ -15,18 +15,19 @@
   function hang(a) { return '<table class="ct"><tbody>' + a.filter(Boolean).map(function (x) { return '<tr><th scope="row">' + x[0] + '</th><td>' + x[1] + '</td></tr>'; }).join('') + '</tbody></table>'; }
   function bang(dau, a) { return '<div class="cuon"><table><thead><tr>' + dau.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + a.map(function (r) { return '<tr' + (r.lop ? ' class="' + r.lop + '"' : '') + '>' + r.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; }
   function moc(k, t) { return '<span class="moc ' + (k > 0 ? 'tot' : k < 0 ? 'xau' : 'vua') + '">' + t + '</span>'; }
-  /* Dựng khung: form + kết quả + hàng nút chép/chia sẻ. ve(f, kq) trả chữ để chép, hoặc '' khi chưa có kết quả. */
-  function dung(g, form, ve, them) {
+  /* Dựng khung: form + kết quả + hàng nút chép/chia sẻ. ve(f, kq) trả chữ để chép, hoặc '' khi chưa có kết quả. link(f) nếu có thì trả "?…" để người nhận mở ra đúng kết quả đang xem. */
+  function dung(g, form, ve, them, link) {
     var f, kq, chu = ''; g.classList.add('o', 'cc');
     g.innerHTML = '<form class="mau">' + form + '</form><div class="kq" aria-live="polite"></div><div class="hang cc-nut" hidden>' + nut + '" data-chep>Chép kết quả</button>' + nut + '" data-chia>Chia sẻ</button>' + (them || '') + '</div>';
     f = $('form', g); kq = $('.kq', g);
     function lam() { chu = ve(f, kq) || ''; $('.cc-nut', g).hidden = !chu; }
-    $('[data-chep]', g).onclick = function () { chep(this, chu + '\n' + location.href.split('#')[0]); };
-    var b = $('[data-chia]', g); if (!navigator.share) b.remove(); else b.onclick = function () { navigator.share({ title: d.title, text: chu, url: location.href.split('#')[0] }).catch(function () {}); };
+    function diaChi() { return link ? location.href.split(/[?#]/)[0] + link(f) : location.href.split('#')[0]; }
+    $('[data-chep]', g).onclick = function () { chep(this, chu + '\n' + diaChi()); };
+    var b = $('[data-chia]', g); if (!navigator.share) b.remove(); else b.onclick = function () { navigator.share({ title: d.title, text: chu, url: diaChi() }).catch(function () {}); };
     f.oninput = lam; f.onsubmit = function (e) { e.preventDefault(); lam(); }; lam(); return { f: f, lam: lam };
   }
   function taiTep(ten, loai, nd) { var b = nd instanceof Blob ? nd : new Blob([nd], { type: loai }), a = d.createElement('a'); a.href = URL.createObjectURL(b); a.download = ten; d.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
-  function tabs(g, ten, doi) { var o = $('.tab', g); $$('.nut', o).forEach(function (b, i) { b.setAttribute('aria-pressed', i === 0); b.onclick = function () { $$('.nut', o).forEach(function (x) { var c = x === b; x.classList.toggle('chon', c); x.setAttribute('aria-pressed', c); }); doi(b.dataset.v); }; }); }
+  function tabs(g, ten, doi) { var o = $('.tab', g); $$('.nut', o).forEach(function (b) { b.setAttribute('aria-pressed', b.classList.contains('chon')); b.onclick = function () { $$('.nut', o).forEach(function (x) { var c = x === b; x.classList.toggle('chon', c); x.setAttribute('aria-pressed', c); }); doi(b.dataset.v); }; }); }
   function tab(a, c) { return '<div class="tab tab' + a.length + '">' + a.map(function (x) { return nut + (x[0] === c ? ' chon' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'; }
   var MAU_MENH = { Kim: ['trắng, bạc, xám', 'vàng, nâu đất', 'đỏ, hồng, cam'], 'Mộc': ['xanh lá', 'đen, xanh dương', 'trắng, bạc'], 'Thủy': ['đen, xanh dương', 'trắng, bạc', 'vàng, nâu đất'], 'Hỏa': ['đỏ, hồng, tím, cam', 'xanh lá', 'đen, xanh dương'], 'Thổ': ['vàng, nâu đất', 'đỏ, hồng, tím, cam', 'xanh lá'] };
   var MAU_O = { 'trắng': '#fdfdf9', 'bạc': '#d3d5d6', 'xám': '#94979a', 'vàng': '#f3b61f', 'nâu đất': '#7a4a2a', 'đỏ': '#d2391f', 'hồng': '#e58a94', 'cam': '#e07b2a', 'xanh lá': '#2f8f6b', 'đen': '#1b1a18', 'xanh dương': '#33558b', 'tím': '#6d4a86' };
@@ -226,8 +227,8 @@
       tabs(g, '', function (v) { kieu = v; r.lam(); });
     },
     'hop-tuoi': function (g) {
-      var MD = [['cuoi', 'Vợ chồng, đang tìm hiểu'], ['lam', 'Làm ăn chung'], ['con', 'Chọn năm sinh con']];
-      dung(g, '<label class="rong">Xem cho việc gì<select name="v">' + chon(MD, 'cuoi') + '</select></label><fieldset class="nguoi rong"><legend>Người thứ nhất</legend><label>Năm sinh âm lịch<input name="a" type="number" inputmode="numeric" min="1930" max="2030" value="1992"></label>' + gioi('ga', '') + '</fieldset><fieldset class="nguoi rong"><legend>Người thứ hai</legend><label>Năm sinh âm lịch<input name="b" type="number" inputmode="numeric" min="1930" max="2030" value="1996"></label>' + gioi('gb', '1') + '</fieldset>', function (f, kq) {
+      var MD = [['cuoi', 'Vợ chồng, đang tìm hiểu'], ['lam', 'Làm ăn chung'], ['con', 'Chọn năm sinh con']], L = C.docLinkTuoi(Q);
+      dung(g, '<label class="rong">Xem cho việc gì<select name="v">' + chon(MD, L.viec || 'cuoi') + '</select></label><fieldset class="nguoi rong"><legend>Người thứ nhất</legend><label>Năm sinh âm lịch<input name="a" type="number" inputmode="numeric" min="1930" max="2030" value="' + (L.sinh1 || 1992) + '"></label>' + gioi('ga', L.nu1 ? '1' : '') + '</fieldset><fieldset class="nguoi rong"><legend>Người thứ hai</legend><label>Năm sinh âm lịch<input name="b" type="number" inputmode="numeric" min="1930" max="2030" value="' + (L.sinh2 || 1996) + '"></label>' + gioi('gb', L.nu2 === false ? '' : '1') + '</fieldset>', function (f, kq) {
         var v = f.v.value, a = so(f.a.value), b = so(f.b.value), lg = $$('legend', f); lg[0].textContent = v === 'con' ? 'Bố' : 'Người thứ nhất'; lg[1].textContent = v === 'con' ? 'Mẹ' : 'Người thứ hai'; [f.ga, f.gb].forEach(function (s) { s.parentNode.hidden = v !== 'cuoi'; });
         if (a < 1930 || a > 2030 || b < 1930 || b > 2030) { kq.innerHTML = '<p class="loi-nhap">Năm sinh nhận từ 1930 đến 2030. Bạn xem lại hai ô ở trên.</p>'; return ''; }
         var dau = '<div class="hai-con"><figure>' + anhCon(a, 128) + '<figcaption><b>' + XN.canChiNam(a) + '</b>' + a + ', mệnh ' + XN.menhNam(a).hanh + '</figcaption></figure><figure>' + anhCon(b, 128) + '<figcaption><b>' + XN.canChiNam(b) + '</b>' + b + ', mệnh ' + XN.menhNam(b).hanh + '</figcaption></figure></div>';
@@ -239,21 +240,20 @@
         var h = C.hopTuoi({ nam: a, nu: !!f.ga.value }, { nam: b, nu: !!f.gb.value }, v === 'cuoi'), n = h.muc.length;
         kq.innerHTML = dau + '<p class="kq-lon">' + h.thuan + ' trên ' + n + ' mục thuận</p><ul class="so-tuoi">' + h.muc.map(function (x) { return '<li><b>' + x.muc + '</b>' + moc(x.kq, x.ten) + '<span>' + x.ly + '</span></li>'; }).join('') + '</ul><p>' + (h.luuY === 0 ? 'Không có mục nào bị xếp vào nhóm nên lưu ý.' : h.luuY >= 3 ? 'Sách xếp cặp này vào nhóm nhiều chỗ lệch. Đó là quy ước can chi, chẳng nói được hai người đối xử với nhau ra sao.' : 'Có ' + h.luuY + ' mục nên lưu ý. Cặp nào cũng có chỗ thuận, chỗ lệch.') + '</p>';
         return a + ' ' + XN.canChiNam(a) + ' và ' + b + ' ' + XN.canChiNam(b) + ': ' + h.thuan + '/' + n + ' mục thuận. ' + h.muc.map(function (x) { return x.muc + ': ' + x.ten; }).join('; ') + '.';
-      });
+      }, '', function (f) { return C.linkTuoi({ viec: f.v.value, sinh1: so(f.a.value), sinh2: so(f.b.value), nu1: !!f.ga.value, nu2: !!f.gb.value }); });
     },
     'hop-ngay': function (g) {
-      var kieu = 'thang', r, mac = H.d > 22 ? (H.m === 12 ? { m: 1, y: H.y + 1 } : { m: H.m + 1, y: H.y }) : H, th = [], i; for (i = 1; i <= 12; i++) th.push([i, 'Tháng ' + i]);
+      var L = C.docLinkNgay(Q), kieu = L.kieu, r, mac = L.thang || (H.d > 22 ? (H.m === 12 ? { m: 1, y: H.y + 1 } : { m: H.m + 1, y: H.y }) : H), th = [], i; for (i = 1; i <= 12; i++) th.push([i, 'Tháng ' + i]);
       function lyDo(h) {
-        var me = 'mệnh ' + h.menh + ' của bạn';
-        return (h.xung ? 'Ngày xung tuổi bạn. ' : '') + { sinh: 'Ngày ' + h.hanh + ' sinh ' + me, cung: 'Ngày ' + h.hanh + ', cùng mệnh với bạn', nguoiKhac: hoa(me) + ' khắc được ngày ' + h.hanh, nguoiSinh: hoa(me) + ' sinh ngày ' + h.hanh + ', người bị hao', khac: 'Ngày ' + h.hanh + ' khắc ' + me }[h.qh] + '. ' + { 'Ngày tốt': 'Bản thân là ngày tốt', 'Tốt vừa': 'Bản thân là ngày tốt vừa', 'Bình thường': 'Bản thân là ngày bình thường', 'Nên tránh việc lớn': 'Bản thân là ngày nên tránh việc lớn' }[h.dg.ten] + '.';
+        return (h.xung ? 'Ngày xung tuổi bạn. ' : '') + noiMenh(h) + '. ' + { 'Ngày tốt': 'Bản thân là ngày tốt', 'Tốt vừa': 'Bản thân là ngày tốt vừa', 'Bình thường': 'Bản thân là ngày bình thường', 'Nên tránh việc lớn': 'Bản thân là ngày nên tránh việc lớn' }[h.dg.ten] + '.';
       }
       function nhan(h) { return moc(h.m < 2 ? 1 : h.m < 4 ? 0 : -1, h.muc); }
       function the(x) {
-        var n = x.n, h = x.h; return '<li class="nt ' + (h.m === 0 ? 'nen' : 'duoc') + '"><a href="' + lk(n) + '"><span class="nt-so">' + (h.m === 0 ? anhCon(n.chi + 4, 96) : '') + '<b>' + n.d + '</b><small>Th' + n.m + '</small></span><span class="nt-chu"><b>' + n.thu + ', ' + ngan(n) + '</b><span>' + nhan(h) + '</span><span>Âm lịch ' + n.al.d + '/' + n.al.m + ', ngày ' + n.canChi.ngay + ' (' + n.napAm + ')</span><span>' + lyDo(h) + '</span>' + (h.m < 4 && h.dg.hop.length ? '<span>Nên làm: ' + h.dg.hop.map(function (t) { return t.charAt(0).toLowerCase() + t.slice(1); }).join('; ') + '</span>' : '') + (h.m < 4 ? '<span>Giờ tốt: ' + n.gioHD.map(function (z) { return z.chi + ' (' + z.gio.replace('-', '–') + 'h)'; }).join(', ') + '</span>' : '') + '</span></a></li>';
+        var n = x.n, h = x.h; return '<li class="nt ' + (h.m === 0 ? 'nen' : 'duoc') + '"><a href="' + lk(n) + '"><span class="nt-so">' + (h.m === 0 ? anhCon(n.chi + 4, 96) : '') + '<b>' + n.d + '</b><small>Th' + n.m + '</small></span><span class="nt-chu"><b>' + n.thu + ', ' + ngan(n) + '</b><span>' + nhan(h) + '</span><span>Âm lịch ' + n.al.d + '/' + n.al.m + ', ngày ' + n.canChi.ngay + ' (' + n.napAm + ')</span><span>' + lyDo(h) + '</span>' + (h.m < 4 && h.dg.hop.length ? '<span>Nên làm: ' + h.dg.hop.map(function (t) { return t.charAt(0).toLowerCase() + t.slice(1); }).join('; ') + '</span>' : '') + (h.m < 4 && h.dg.ky.length ? '<span>Không nên: ' + h.dg.ky.map(function (t) { return t.charAt(0).toLowerCase() + t.slice(1); }).join('; ') + '</span>' : '') + (h.m < 4 ? '<span>Giờ tốt: ' + n.gioHD.map(function (z) { return z.chi + ' (' + z.gio.replace('-', '–') + 'h)'; }).join(', ') + '</span>' : '') + '</span></a></li>';
       }
       function ds(l) { return '<ol class="ds">' + l.map(the).join('') + '</ol>'; }
       function gap(l, t, mo) { return l.length ? '<details' + (mo ? ' open' : '') + '><summary>' + l.length + ' ' + t + '</summary>' + ds(l) + '</details>' : ''; }
-      r = dung(g, '<div class="rong">' + tab([['thang', 'Cả tháng'], ['ngay', 'Một ngày']], 'thang') + '</div><label class="rong">Năm sinh âm lịch<input name="s" type="number" inputmode="numeric" min="1920" max="2030" value="1990"></label><label data-k="thang">Tháng dương lịch<select name="m">' + chon(th, mac.m) + '</select></label><label data-k="thang">Năm<input name="y" type="number" inputmode="numeric" min="1900" max="2100" value="' + mac.y + '"></label><div class="rong" data-k="ngay" hidden>' + oNgay('n', 'Ngày dương lịch cần xem', H) + '</div>', function (f, kq) {
+      r = dung(g, '<div class="rong">' + tab([['thang', 'Cả tháng'], ['ngay', 'Một ngày']], kieu) + '</div><label class="rong">Năm sinh âm lịch<input name="s" type="number" inputmode="numeric" min="1920" max="2030" value="' + (L.sinh || 1990) + '"></label><label data-k="thang">Tháng dương lịch<select name="m">' + chon(th, mac.m) + '</select></label><label data-k="thang">Năm<input name="y" type="number" inputmode="numeric" min="1900" max="2100" value="' + mac.y + '"></label><div class="rong" data-k="ngay" hidden>' + oNgay('n', 'Ngày dương lịch cần xem', L.ngay || H) + '</div>', function (f, kq) {
         $$('[data-k]', f).forEach(function (x) { x.hidden = x.dataset.k !== kieu; });
         var s = so(f.s.value), y = so(f.y.value), m = +f.m.value; if (s < 1920 || s > 2030) { kq.innerHTML = '<p class="loi-nhap">Năm sinh nhận từ 1920 đến 2030. Bạn xem lại ô năm sinh.</p>'; return ''; }
         var me = XN.menhNam(s), ai = 'Sinh ' + s + ' ' + XN.canChiNam(s) + ', mệnh ' + me.hanh, dau = '<div class="hn-ai">' + anhCon(s, 96) + '<p><b>' + s + ' ' + XN.canChiNam(s) + '</b>Mệnh ' + me.hanh + ' (' + me.ten + ')</p></div>';
@@ -265,11 +265,11 @@
         var nay = y === H.y && m === H.m, l = XN.thang(m, y).filter(function (n) { return !nay || n.d >= H.d; }).map(function (n) { return { n: n, h: XN.hopNguoi(n, s) }; }).sort(function (a, b) { return a.h.bac - b.h.bac || a.n.d - b.n.d; });
         function loc(a, b) { return l.filter(function (x) { return x.h.m >= a && x.h.m <= b; }); }
         var rat = loc(0, 0), hop = loc(1, 1), dung_ = loc(2, 3), kem = loc(4, 4), tranh = loc(5, 6), t = 'tháng ' + m + '/' + y, ngay_ = function (a) { return a.map(function (x) { return x.n.d; }).join(', '); };
-        kq.innerHTML = dau + '<p>' + hoa(t) + ' có <b>' + rat.length + ' ngày rất hợp</b> và ' + hop.length + ' ngày hợp với bạn' + (nay ? ', tính từ hôm nay' : '') + '.</p>' +
+        kq.innerHTML = dau + '<p>' + hoa(t) + ' có <b>' + rat.length + ' ngày rất hợp</b> và ' + hop.length + ' ngày hợp với bạn' + (nay ? ', tính từ hôm nay' : '') + '. Đã biết mình làm việc gì thì <a href="/p/xem-ngay-tot.html?sinh=' + s + '">chọn ngày theo việc</a>.</p>' +
           (rat.length ? '<h3>Rất hợp</h3>' + ds(rat) : '<p class="loi">' + hoa(t) + ' không có ngày rất hợp. Bạn xem các ngày bên dưới, hoặc đổi sang tháng khác.</p>') + (hop.length ? '<h3>Hợp</h3>' + ds(hop) : '') +
           gap(dung_, 'ngày dùng được hoặc cần cân nhắc', !rat.length && !hop.length) + gap(kem, 'ngày không hợp') + gap(tranh, 'ngày nên tránh, xấu nhất ở cuối');
         return ai + ', ' + t + '. ' + (rat.length ? 'Ngày rất hợp: ' + ngay_(rat) + '. ' : 'Không có ngày rất hợp. ') + (hop.length ? 'Ngày hợp: ' + ngay_(hop) + '.' : '');
-      });
+      }, '', function (f) { return C.linkNgay({ kieu: kieu, sinh: so(f.s.value), thang: { m: +f.m.value, y: so(f.y.value) }, ngay: lay(f, 'n') }); });
       tabs(g, 'k', function (v) { kieu = v; r.lam(); });
     },
     'than-so': function (g) {

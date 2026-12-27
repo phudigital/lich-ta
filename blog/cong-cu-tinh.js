@@ -178,12 +178,12 @@ XN.cc = (function (X) {
     return { am: a, tuoi: t, mu: b.y - a.y + 1, song: song, sinhNhat: sn, con: J(sn) - J(h), sinhNhatAm: sa && sa.ngay, nghin: nghin, ngayNghin: D(J(n) + nghin), menh: X.menhNam(a.y), canChi: X.canChiNam(a.y), lechNam: a.y !== n.y };
   }
 
-  /* ===== Lịch .ics ===== muc: [{ngay, ten, ta}] */
+  /* ===== Lịch .ics ===== muc: [{ngay, ten, ta, truoc}], truoc là số ngày nhắc trước, không ghi thì 3 */
   function ics(muc, ten) {
     function hai(x) { return (x < 10 ? '0' : '') + x; } function s(n) { return '' + n.y + hai(n.m) + hai(n.d); }
     function th(t) { return String(t).replace(/([\\,;])/g, '\\$1').replace(/\n/g, '\\n'); }
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lich Xua//VI', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + th(ten)].concat([].concat.apply([], muc.map(function (x, i) {
-      return ['BEGIN:VEVENT', 'UID:' + s(x.ngay) + '-' + i + '@lichxua.com', 'DTSTAMP:20260101T000000Z', 'DTSTART;VALUE=DATE:' + s(x.ngay), 'DTEND;VALUE=DATE:' + s(D(J(x.ngay) + 1)), 'SUMMARY:' + th(x.ten), 'DESCRIPTION:' + th(x.ta || ''), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + th(x.ten), 'TRIGGER:-P3D', 'END:VALARM', 'END:VEVENT'];
+      return ['BEGIN:VEVENT', 'UID:' + s(x.ngay) + '-' + i + '@lichxua.com', 'DTSTAMP:20260101T000000Z', 'DTSTART;VALUE=DATE:' + s(x.ngay), 'DTEND;VALUE=DATE:' + s(D(J(x.ngay) + 1)), 'SUMMARY:' + th(x.ten), 'DESCRIPTION:' + th(x.ta || ''), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + th(x.ten), 'TRIGGER:-P' + (x.truoc || 3) + 'D', 'END:VALARM', 'END:VEVENT'];
     })), ['END:VCALENDAR']).join('\r\n');
   }
 
@@ -217,5 +217,24 @@ XN.cc = (function (X) {
   function demChu(s) { return (String(s).normalize('NFC').match(/[0-9A-Za-zÀ-ỹ]/g) || []).length; }
   function xemTen(a, b) { var x = demChu(a), y = demChu(b); if (!x || !y) return null; var r = chuBien(x, y, x + y); r.a = x; r.b = y; r.tong = x + y; r.tot = r.chu.tot + r.bien.tot; r.het = 2; return r; }
 
-  return { CUNG: CUNG, SAO: SAO, TRUNG_KHI: TRUNG_KHI, LO_BAN: LO_BAN, cungPhi: cungPhi, batTrach: batTrach, hopCung: hopCung, loBan: loBan, soDep: soDep, thanSo: thanSo, namCaNhan: namCaNhan, cungSao: cungSao, amNam: amNam, mocGio: mocGio, dayThang: dayThang, ngayLe: ngayLe, khoang: khoang, congNgay: congNgay, congThang: congThang, congLam: congLam, tuanISO: tuanISO, hopTuoi: hopTuoi, namSinhCon: namSinhCon, tuoi: tuoi, ics: ics, lapQue: lapQue, xemSo: xemSo, xemTen: xemTen };
+  /* Deeplink: đọc tham số trên địa chỉ (Q) và tạo lại phần "?…". Tham số sai thì trả null, công cụ dùng giá trị mặc định. */
+  function trongKhoang(v, a, b) { return /^\d{4}$/.test(v || '') && +v >= a && +v <= b ? +v : null; }
+  function docLinkNgay(Q) {
+    var t = /^(\d{1,2})-(\d{4})$/.exec(Q.thang || ''), n = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(Q.ngay || '');
+    t = t && +t[1] >= 1 && +t[1] <= 12 && trongKhoang(t[2], 1900, 2100) ? { m: +t[1], y: +t[2] } : null;
+    n = n && trongKhoang(n[3], 1900, 2100) && XN.hopLe(+n[1], +n[2], +n[3]) ? { d: +n[1], m: +n[2], y: +n[3] } : null;
+    return { kieu: n ? 'ngay' : 'thang', sinh: trongKhoang(Q.sinh, 1920, 2030), thang: t, ngay: n };
+  }
+  function linkNgay(x) { return '?sinh=' + x.sinh + (x.kieu === 'ngay' ? '&ngay=' + x.ngay.d + '-' + x.ngay.m + '-' + x.ngay.y : '&thang=' + x.thang.m + '-' + x.thang.y); }
+  function docLinkViec(Q) {
+    return { viec: Object.prototype.hasOwnProperty.call(XN.VIEC, Q.viec) ? Q.viec : null, sinh: trongKhoang(Q.sinh, 1920, 2030), tu: docLinkNgay({ ngay: Q.tu }).ngay, trong: ['30', '60', '90', '180'].indexOf(Q.trong) >= 0 ? +Q.trong : null };
+  }
+  function linkViec(x) { return '?viec=' + x.viec + (x.sinh ? '&sinh=' + x.sinh : '') + (x.tu ? '&tu=' + x.tu.d + '-' + x.tu.m + '-' + x.tu.y : '') + (x.trong && x.trong !== 60 ? '&trong=' + x.trong : ''); }
+  function docLinkTuoi(Q) {
+    function nu(v) { return v === 'nu' ? true : v === 'nam' ? false : null; }
+    return { viec: ['cuoi', 'lam', 'con'].indexOf(Q.viec) >= 0 ? Q.viec : null, sinh1: trongKhoang(Q.sinh1, 1930, 2030), sinh2: trongKhoang(Q.sinh2, 1930, 2030), nu1: nu(Q.gioi1), nu2: nu(Q.gioi2) };
+  }
+  function linkTuoi(x) { return '?sinh1=' + x.sinh1 + '&sinh2=' + x.sinh2 + (x.viec === 'cuoi' ? '&gioi1=' + (x.nu1 ? 'nu' : 'nam') + '&gioi2=' + (x.nu2 ? 'nu' : 'nam') : '') + '&viec=' + x.viec; }
+
+  return { CUNG: CUNG, SAO: SAO, TRUNG_KHI: TRUNG_KHI, LO_BAN: LO_BAN, cungPhi: cungPhi, batTrach: batTrach, hopCung: hopCung, loBan: loBan, soDep: soDep, thanSo: thanSo, namCaNhan: namCaNhan, cungSao: cungSao, amNam: amNam, mocGio: mocGio, dayThang: dayThang, ngayLe: ngayLe, khoang: khoang, congNgay: congNgay, congThang: congThang, congLam: congLam, tuanISO: tuanISO, hopTuoi: hopTuoi, namSinhCon: namSinhCon, tuoi: tuoi, ics: ics, lapQue: lapQue, xemSo: xemSo, xemTen: xemTen, docLinkNgay: docLinkNgay, linkNgay: linkNgay, docLinkViec: docLinkViec, linkViec: linkViec, docLinkTuoi: docLinkTuoi, linkTuoi: linkTuoi };
 })(XN);
