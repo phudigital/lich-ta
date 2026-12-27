@@ -1,6 +1,27 @@
-<div class='canh' data-canh='1'><div class='khung'><h1>Lịch âm hôm nay</h1><p>Mời bạn vào làng. Ông Đồ Nghiên đã giở sẵn trang lịch hôm nay.</p></div><div class='canh-ve'></div></div>
+<div class='lang' data-canh='1'>
+<script>(function(){var t=new Date(),g=t.getHours()+t.getMinutes()/60;document.querySelector('.lang').setAttribute('data-buoi',5>g||g>=18.5?'dem':7>g?'som':g>=16.5?'chieu':'ngay')})()</script>
+<div class='lang-ve'>
+<div class='lg-troi'><i class='lg-sao'></i><img alt='' class='lg-nhat' data-luot='1' data-src='{{CDN}}/tranh/canh/mat-troi.svg'/><span class='lg-trang'></span><img alt='' class='lg-may m1' data-luot='1' data-src='{{CDN}}/tranh/canh/dam-may.svg'/><img alt='' class='lg-may m2' data-luot='1' data-src='{{CDN}}/tranh/canh/dam-may.svg'/><img alt='' class='lg-co' data-luot='1' data-src='{{CDN}}/tranh/canh/dan-co.svg'/><img alt='' class='lg-dieu d1' data-luot='1' data-src='{{CDN}}/tranh/canh/c-dieu-thoi.svg'/><img alt='' class='lg-dieu d2' data-luot='1' data-src='{{CDN}}/tranh/canh/c-dieu-thoi.svg'/></div>
+<div class='lg-lop lg-xa' data-lop='lang-xa'>{{LANG_SO_XA}}</div>
+<div class='lg-lop lg-dong'><img alt='' class='v di' data-luot='1' data-src='{{CDN}}/tranh/canh/muc-dong.svg' style='--x:2700;--y:672;--h:130'/></div>
+<div class='lg-lop lg-gan' data-lop='lang-gan'>{{LANG_SO_GAN}}</div>
+<div class='lg-lop lg-nguoi'>
+<img alt='' class='v khoi' data-luot='3' data-src='{{CDN}}/tranh/trang-chu/khoi.svg' style='--x:3408;--y:480;--h:120'/>
+<img alt='' class='v co c1' data-luot='1' data-src='{{CDN}}/tranh/canh/co-ngu-sac.svg' style='--x:1010;--y:704;--h:330'/><img alt='' class='v co c2' data-luot='1' data-src='{{CDN}}/tranh/canh/co-ngu-sac.svg' style='--x:2010;--y:704;--h:300'/><img alt='' class='v co c3' data-luot='1' data-src='{{CDN}}/tranh/canh/co-ngu-sac.svg' style='--x:1290;--y:700;--h:300'/><img alt='' class='v co c4' data-luot='1' data-src='{{CDN}}/tranh/canh/co-ngu-sac.svg' style='--x:2330;--y:704;--h:280'/>
+<img alt='' class='v vit' data-luot='1' data-src='{{CDN}}/tranh/canh/doi-vit.svg' style='--x:1010;--y:868;--h:64'/><img alt='' class='v' data-luot='3' data-src='{{CDN}}/tranh/lon.svg' style='--x:1500;--y:790;--h:120'/><img alt='' class='v' data-luot='3' data-src='{{CDN}}/tranh/ga.svg' style='--x:2060;--y:776;--h:112'/><img alt='' class='v' data-luot='3' data-src='{{CDN}}/tranh/canh/c-ganh-nuoc.svg' style='--x:2720;--y:812;--h:170'/><img alt='' class='v' data-luot='3' data-src='{{CDN}}/tranh/canh/be-chong-chong.svg' style='--x:3050;--y:820;--h:130'/>
+<button aria-label='Đánh trống làng' class='v trong' style='--x:2470;--y:830;--h:158' type='button'><img alt='' data-luot='1' data-src='{{CDN}}/tranh/canh/trong-hoi.svg'/></button>
+<img alt='' class='v' data-luot='2' data-src='{{CDN}}/tranh/canh/c-be-ngoi-nghe.svg' style='--x:1405;--y:884;--h:186'/><img alt='' class='v' data-luot='2' data-src='{{CDN}}/tranh/canh/c-hai-chau-nghe.svg' style='--x:1590;--y:890;--h:172'/>
+<button aria-label='Hỏi chuyện ông Đồ Nghiên' class='v ong-do' style='--x:1905;--y:892;--h:330' type='button'><img alt='' fetchpriority='high' src='{{CDN}}/cu-do/cu-do-goi-video.svg'/></button>
+<span class='v quay' style='--x:2215;--y:894;--h:330'><img alt='' data-luot='2' data-src='{{CDN}}/tranh/trang-chu/gia-tre.svg'/><span class='quay-hinh'><img alt='' data-luot='2' data-src='{{CDN}}/cu-do/cu-do-goi-video.svg'/></span></span>
+<p aria-live='polite' class='v lg-noi' style='--x:1905;--y:552'></p>
+</div>
+</div>
+<div class='khung lang-chu'><h1>Lịch âm hôm nay</h1><p>Mời bạn vào làng. Ông Đồ Nghiên đã giở sẵn trang lịch hôm nay.</p></div>
+<button class='nut lg-dem' type='button'><img alt='' src='{{CDN}}/tranh/canh/mat-trang.svg'/><span>Cho đêm xuống</span></button>
+</div>
 <div data-xn='hom-nay'><noscript>Trang cần bật JavaScript để tính lịch.</noscript></div>
-<section class='muc goc-da'><div class='gd-canh'><img alt='' height='800' loading='lazy' src='{{CDN}}/tranh/canh/canh-goc-da.svg' width='1200'/></div><div class='gd-chu'><h2>Bạn định làm việc gì?</h2><p class='loi'><b>Ông Đồ Nghiên:</b> Ngồi xuống uống chén chè đã. Bạn chọn việc, ông lọc ngày cho.</p><div class='tam-viec'>
+<div class='hai-gian'>
+<section class='muc goc-da'><div class='gd-chu'><h2>Bạn định làm việc gì?</h2><div class='gd-moi'><img alt='' height='96' loading='lazy' src='{{CDN}}/cu-do/cu-do-giup-tra-lich.svg' width='96'/><p class='loi'>Ngồi xuống uống chén chè đã. Bạn chọn việc, ông lọc ngày cho.</p></div><div class='tam-viec'>
 <a href='/p/xem-ngay-tot.html?viec=khai-truong'><img alt='' height='64' loading='lazy' src='{{CDN}}/tranh/icon/khai-truong.svg' width='64'/><b>Khai trương</b></a>
 <a href='/p/xem-ngay-tot.html?viec=cuoi-hoi'><img alt='' height='64' loading='lazy' src='{{CDN}}/tranh/icon/cuoi-hoi.svg' width='64'/><b>Cưới hỏi</b></a>
 <a href='/p/xem-ngay-tot.html?viec=dong-tho'><img alt='' height='64' loading='lazy' src='{{CDN}}/tranh/icon/dong-tho.svg' width='64'/><b>Động thổ</b></a>
@@ -10,8 +31,7 @@
 <a href='/p/xem-ngay-tot.html?viec=ky-hop-dong'><img alt='' height='64' loading='lazy' src='{{CDN}}/tranh/icon/ky-hop-dong.svg' width='64'/><b>Ký hợp đồng</b></a>
 <a href='/p/xem-ngay-tot.html?viec=cat-toc'><img alt='' height='64' loading='lazy' src='{{CDN}}/tranh/icon/cat-toc.svg' width='64'/><b>Cắt tóc</b></a>
 </div></div></section>
-<section class='muc sap-tet'><a class='ct-tranh' href='/p/tet-2027.html'><span data-xn='con-tet'></span><img alt='' height='800' loading='lazy' src='{{CDN}}/tranh/canh/canh-cong-lang-trong.svg' width='1200'/></a><div><h2>Sắp tới trong làng</h2><div data-so='7' data-xn='sap-toi'></div></div></section>
-<section class='muc ke-do'><div class='kd-dau'><div><h2>Kệ đồ nghề của ông Đồ</h2><p class='dan-muc'>Ngày trước là cuốn sách, cái nghiên và mười đầu ngón tay. Nay bạn bấm là có.</p></div></div><div class='kd-than'><span class='cu' data-cu='giup-tra-lich'></span><div class='gia'>
+<section class='muc ke-do'><div class='kd-dau'><div><h2>Kệ đồ nghề của ông Đồ</h2><p class='dan-muc'>Ngày trước là cuốn sách, cái nghiên và mười đầu ngón tay. Nay bạn bấm là có.</p></div></div><div class='kd-than'><div class='gia'>
 <a href='/p/xem-ngay-tot.html'><img alt='' height='96' loading='lazy' src='{{CDN}}/tranh/icon/ngay-tot.svg' width='96'/><b>Xem ngày tốt</b><span>8 việc, lọc theo tuổi</span></a>
 <a href='/p/doi-ngay-am-duong.html'><img alt='' height='96' loading='lazy' src='{{CDN}}/tranh/icon/doi-ngay.svg' width='96'/><b>Đổi ngày âm dương</b><span>Hai chiều, có tháng nhuận</span></a>
 <a href='/p/gio-hoang-dao-hom-nay.html'><img alt='' height='96' loading='lazy' src='{{CDN}}/tranh/icon/gio-tot.svg' width='96'/><b>Giờ hoàng đạo</b><span>Đủ 12 giờ trong ngày</span></a>
@@ -25,6 +45,5 @@
 <a data-tu='2026-12-28' hidden='hidden' href='/p/xem-tuoi-hop-nhau.html'><img alt='' height='96' loading='lazy' src='{{CDN}}/tranh/icon/hop-tuoi.svg' width='96'/><b>Tuổi hợp nhau</b><span>Vợ chồng, làm ăn</span></a>
 <a data-tu='2026-12-28' hidden='hidden' href='/p/xin-chu-ong-do.html'><img alt='' height='96' loading='lazy' src='{{CDN}}/tranh/icon/xin-chu.svg' width='96'/><b>Xin chữ ông Đồ</b><span>Chữ, câu đối, thiệp Tết</span></a>
 </div></div><p class='them-cc'><a class='nut' href='/p/cong-cu.html'>Xem tất cả công cụ</a></p></section>
-<section class='muc vong-lang'><h2>Đi một vòng quanh làng</h2><p class='dan-muc'>Mỗi chỗ trong làng, ông Đồ Nghiên kể một chuyện.</p>
-{{BAN_DO}}
-</section>
+</div>
+<section class='muc sap-tet'><a class='ct-tranh' href='/p/tet-2027.html'><span data-xn='con-tet'></span><img alt='' height='800' loading='lazy' src='{{CDN}}/tranh/canh/canh-cong-lang-trong.svg' width='1200'/></a><div><h2>Sắp tới trong làng</h2><div data-so='7' data-xn='sap-toi'></div></div></section>

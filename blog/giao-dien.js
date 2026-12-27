@@ -95,16 +95,16 @@
   function quanhLang() {
     var T = [['Văn khấn', 'khan'], ['Tết 2027', 'tet'], ['Xem ngày', 'viec'], ['Lễ tết', 'le'], ['Kiến thức lịch', 'hoc'], ['Nếp nhà', 'nep'], ['Món xưa', 'mon'], ['Áo xưa', 'ao'], ['Nghề xưa', 'nghe'], ['Trò chơi và hội làng', 'hoi'], ['Chữ nghĩa', 'chu'], ['Đất và người', 'dat']];
     $$('.ds-bai article').forEach(function (a) { var n = $('.nhan-bai', a), t = n ? n.textContent.split('|') : []; T.some(function (x) { if (t.indexOf(x[0]) >= 0) { a.className = 'o-' + x[1]; return true; } });
-      if (!a.dataset.anh) return; var i = new Image(); i.alt = ''; i.width = 480; i.height = 270; i.loading = 'lazy'; i.decoding = 'async'; i.className = 'anh-nho'; i.onerror = function () { i.remove(); a.classList.remove('co-anh'); };
-      i.src = a.dataset.anh.replace(/(\/bai-viet\/)([\w-]+\.webp)$/, '$1nho/$2'); a.insertBefore(i, a.firstChild); a.classList.add('co-anh'); });
+      if (!a.dataset.anh) return; var i = new Image(), dau_ = d.body.classList.contains('trang-ds') && a === a.parentNode.firstElementChild; i.alt = ''; i.width = 480; i.height = 270; i.loading = 'lazy'; i.decoding = 'async'; i.className = 'anh-nho'; i.onerror = function () { i.remove(); a.classList.remove('co-anh'); };
+      if (dau_) { i.loading = 'eager'; i.decoding = 'auto'; i.fetchPriority = 'high'; i.src = a.dataset.anh; } else i.src = a.dataset.anh.replace(/(\/bai-viet\/)([\w-]+\.webp)$/, '$1nho/$2'); a.insertBefore(i, a.firstChild); a.classList.add('co-anh'); });
     var o = window.LANG_DAN, b = $('.trang-bai .than-bai'); if (!o || !b) return;
     var h = d.createElement('div'); h.className = 'dan'; h.innerHTML = '<span class="cu" data-cu="' + (o[1] === 'khan' ? 'khan' : 'ngay-tot') + '"></span><div><p class="loi"><b>Ông Đồ Nghiên dặn:</b> ' + o[3] + '</p><a class="nut chinh" href="' + o[4] + '">' + o[5] + '</a></div>';
     b.parentNode.insertBefore(h, b.nextSibling);
   }
   /* Cảnh làng đầu trang chủ: nạp một lần, đổi ngày thì chỉ đổi số cờ kéo lên (data-co, cùng số với màu tranh) */
   function canhLang(k) {
-    var o = $('[data-canh]'), v = o && $('.canh-ve', o); if (!v) return;
-    o.dataset.co = k; if (v.dataset.nap) return; v.dataset.nap = 1;
+    var o = $('[data-canh]'), v = o && $('.canh-ve', o); if (o) o.dataset.co = k; if (!v) return;
+    if (v.dataset.nap) return; v.dataset.nap = 1;
     fetch(GOC + 'tranh/lang.svg').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (s) { v.innerHTML = s; ongSong(v); }).catch(function () {});
   }
   function trang(n) {
@@ -468,7 +468,7 @@
     if (!d.documentElement.getAttribute('data-hanh')) d.documentElement.setAttribute('data-hanh', XN.ngay(H.d, H.m, H.y).hanh);
     $$('[data-xn]').forEach(function (g) { var k = KHOI[g.dataset.xn]; if (k) try { k(g); g.classList.add('xong'); } catch (e) { if (window.console) console.error(g.dataset.xn, e); } });
     $$('[data-tu]').forEach(function (e) { if (e.dataset.tu <= H.y + '-' + ('0' + H.m).slice(-2) + '-' + ('0' + H.d).slice(-2)) e.hidden = false; }); // ô trên kệ hiện từ ngày trang đã lên
-    $$('.khan').forEach(khan); loiCu(); quanhLang(); napCu(d); try { chanTrang(); } catch (e) { if (window.console) console.error('chan-trang', e); }
+    $$('.khan').forEach(khan); loiCu(); quanhLang(); napCu(d); try { chanTrang(); } catch (e) { if (window.console) console.error('chan-trang', e); } try { trangChu(); } catch (e) { if (window.console) console.error('trang-chu', e); }
     $$('[data-nay]').forEach(function (e) { var n = XN.ngay(H.d, H.m, H.y); e.innerHTML = '<b>' + n.thu + ' ' + n.d + '/' + n.m + '</b>, âm lịch ' + n.al.d + '/' + n.al.m + ', ngày ' + n.canChi.ngay; });
     var mn = $('.nut-menu'), nv = $('.dieu-huong'); if (mn && nv) mn.onclick = function () { var m = nv.classList.toggle('mo'); mn.setAttribute('aria-expanded', m); };
     $$('.nut-chep-lk').forEach(function (b) { b.onclick = function () { chep(b, b.dataset.url || location.href); }; });
