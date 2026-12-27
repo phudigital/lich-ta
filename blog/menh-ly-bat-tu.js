@@ -168,7 +168,7 @@
     var SO = soLuu('bat-tu'), S = { mau: true, ten: '', o: { d: 15, m: 8, y: 1992, h: 9, p: 20, khongGio: false, nu: true, mui: 7, heGio: 'dan', kinhDo: 105.85, ranh: 'nuaDem', chieu: '' } }, moNgan, bao = [];
     S.r = B.laSo(S.o);
     ngheGiang(g, function (a, b, c) { return traBatTu(S)(a, b, c); });
-    function doi(o, ten, mau) { S.o = o; S.r = B.laSo(o); S.ten = ten || ''; S.mau = !!mau; bao.forEach(function (f) { f(); }); }
+    function doi(o, ten, mau) { S.o = o; S.r = B.laSo(o); S.ghi = o.ghi || ''; S.ten = ten || ''; S.mau = !!mau; bao.forEach(function (f) { f(); }); }
 
     /* 1. Lá số của tôi */
     function laSo(o) {
@@ -186,7 +186,7 @@
         function sai(t) { loi.textContent = t; loi.hidden = false; }
         if (!n) return sai('Ngày này không có thật, hoặc nằm ngoài khoảng 1900 đến 2100. Bạn xem lại ba ô ở trên.');
         if (!kg && (f.h.value === '' || h < 0 || h > 23 || p < 0 || p > 59)) return sai('Giờ từ 0 đến 23, phút từ 0 đến 59. Không nhớ giờ thì tích vào ô “Không nhớ giờ sinh”.');
-        doi({ d: n.d, m: n.m, y: n.y, h: kg ? 12 : h, p: kg ? 0 : p, khongGio: kg, nu: !!f.g.value, mui: f.mui.value === '' ? 7 : so(f.mui.value), heGio: f.he.value, kinhDo: parseFloat(f.noi.value), ranh: f.ranh.value, chieu: f.chieu.value });
+        doi({ d: n.d, m: n.m, y: n.y, h: kg ? 12 : h, p: kg ? 0 : p, khongGio: kg, nu: !!f.g.value, mui: f.mui.value === '' ? 7 : so(f.mui.value), heGio: f.he.value, kinhDo: parseFloat(f.noi.value), ranh: f.ranh.value, chieu: f.chieu.value, ghi: !S.mau && n.d === S.o.d && n.m === S.o.m && n.y === S.o.y && !!f.g.value === !!S.o.nu ? S.ghi : '' });
         khai.open = false; kq.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
       };
       function dien() { var x = S.o; U.dat(f, 'n', x); f.h.value = x.khongGio ? '' : x.h; f.p.value = x.khongGio ? '' : x.p; f.g.value = x.nu ? '1' : ''; f.kg.checked = x.khongGio; f.h.disabled = f.p.disabled = x.khongGio; f.he.value = x.heGio; f.noi.value = x.kinhDo.toFixed(2); f.mui.value = x.mui; f.ranh.value = x.ranh; f.chieu.value = x.chieu; }
@@ -199,7 +199,7 @@
         kq.innerHTML = '<div class="ml-dau-kq"><p class="ml-ten-kq">' + (S.mau ? '<span class="ml-chip ml-mau">Lá số mẫu</span> ' : '') + '<b>' + (S.ten ? sach(S.ten) : S.mau ? 'Một người sinh ' + ngan(x) : 'Sinh ' + ngan(x)) + '</b> <small>' + (S.ten ? ngan(x) + ', ' : '') + (x.khongGio ? 'chưa rõ giờ' : hai(x.h) + ':' + hai(x.p)) + ', ' + (x.nu ? 'nữ' : 'nam') + '</small></p></div>' + bonLien(r) + '<p class="mo">Bấm vào chữ nào, ông Đồ giảng chữ ấy.</p>' + (ghi.length ? '<div class="ghi-chu">' + ghi.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>' : '') +
           (r.khuya ? '<details class="ml-sau" open><summary>Sinh sau 23 giờ: ba cách tính</summary>' + bang(['Đổi ngày', 'Trụ ngày', 'Trụ giờ'], [['nuaDem', 'Lúc 0 giờ'], ['gioTy', 'Lúc 23 giờ'], ['tachTy', 'Ngày cũ, giờ theo ngày mới']].map(function (k) { var z = B.laSo(Object.assign({}, x, { ranh: k[0] })), a = [k[1], B.ten(z.tru[2].tru), B.ten(z.tru[3].tru)]; if (k[0] === x.ranh) a.lop = 'noi'; return a; })) + '<p class="mo">Sách chưa thống nhất. Đổi cách tính ở phần tuỳ chọn, đọc cả hai rồi xem bên nào giống mình.</p></details>' : '');
         baiGiang($('.ml-bai-o', o), baiBatTu(S), 'bat-tu');
-        hangNut($('.ml-duoi', o), { so: SO, goiY: 'Lá số ' + ngan(S.o).replace(/\//g, '-'), du: function () { return S.o; }, sau: moSo, tep: function () { return 'la-so-bat-tu.png'; }, chu: chuLaSo, anh: anhLaSo, giay: giayLaSo });
+        hangNut($('.ml-duoi', o), { so: SO, goiY: S.ten ? S.ten : 'Lá số ' + ngan(S.o).replace(/\//g, '-'), du: function () { return Object.assign({}, S.o, { ghi: S.ghi }); }, ghi: function (x) { S.ghi = x; }, sau: moSo, tep: function () { return 'la-so-bat-tu.png'; }, chu: chuLaSo, anh: anhLaSo, giay: giayLaSo, phep: function () { return 'năm đổi ở Lập Xuân, tháng đổi theo tiết khí; trụ giờ theo ' + ({ dan: 'giờ đồng hồ', tb: 'giờ Mặt Trời trung bình', that: 'giờ Mặt Trời thật' })[S.o.heGio] + '; ngày mới bắt đầu ' + ({ nuaDem: 'lúc 0 giờ', gioTy: 'lúc 23 giờ', tachTy: 'lúc 0 giờ, giờ Tý khuya theo ngày mới' })[S.o.ranh] + '.'; } });
       }
       bao.push(ve); moSo(); if (cu_.length) { doi(cu_[0].du, cu_[0].ten); dien(); khai.open = false; } else ve();
     }

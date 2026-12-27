@@ -236,5 +236,7 @@ XN.cc = (function (X) {
   }
   function linkTuoi(x) { return '?sinh1=' + x.sinh1 + '&sinh2=' + x.sinh2 + (x.viec === 'cuoi' ? '&gioi1=' + (x.nu1 ? 'nu' : 'nam') + '&gioi2=' + (x.nu2 ? 'nu' : 'nam') : '') + '&viec=' + x.viec; }
 
-  return { CUNG: CUNG, SAO: SAO, TRUNG_KHI: TRUNG_KHI, LO_BAN: LO_BAN, cungPhi: cungPhi, batTrach: batTrach, hopCung: hopCung, loBan: loBan, soDep: soDep, thanSo: thanSo, namCaNhan: namCaNhan, cungSao: cungSao, amNam: amNam, mocGio: mocGio, dayThang: dayThang, ngayLe: ngayLe, khoang: khoang, congNgay: congNgay, congThang: congThang, congLam: congLam, tuanISO: tuanISO, hopTuoi: hopTuoi, namSinhCon: namSinhCon, tuoi: tuoi, ics: ics, lapQue: lapQue, xemSo: xemSo, xemTen: xemTen, docLinkNgay: docLinkNgay, linkNgay: linkNgay, docLinkViec: docLinkViec, linkViec: linkViec, docLinkTuoi: docLinkTuoi, linkTuoi: linkTuoi };
+  var NAM_SINH = 1999; // năm sinh điền sẵn ở công cụ mới
+
+  return { NAM_SINH: NAM_SINH, CUNG: CUNG, SAO: SAO, TRUNG_KHI: TRUNG_KHI, LO_BAN: LO_BAN, cungPhi: cungPhi, batTrach: batTrach, hopCung: hopCung, loBan: loBan, soDep: soDep, thanSo: thanSo, namCaNhan: namCaNhan, cungSao: cungSao, amNam: amNam, mocGio: mocGio, dayThang: dayThang, ngayLe: ngayLe, khoang: khoang, congNgay: congNgay, congThang: congThang, congLam: congLam, tuanISO: tuanISO, hopTuoi: hopTuoi, namSinhCon: namSinhCon, tuoi: tuoi, ics: ics, lapQue: lapQue, xemSo: xemSo, xemTen: xemTen, docLinkNgay: docLinkNgay, linkNgay: linkNgay, docLinkViec: docLinkViec, linkViec: linkViec, docLinkTuoi: docLinkTuoi, linkTuoi: linkTuoi };
 })(XN);

@@ -107,28 +107,53 @@
     function doc() { var a = nho(ma + '.so'); return Array.isArray(a) ? a : []; }
     return {
       doc: doc,
-      them: function (ten, du) { var a = doc().filter(function (x) { return x.ten !== ten; }); a.unshift({ ten: ten, du: du }); return nho(ma + '.so', a.slice(0, 20)); },
+      them: function (ten, du) { var a = doc().filter(function (x) { return x.ten !== ten; }); a.unshift({ ten: ten, du: du }); return nho(ma + '.so', a.slice(0, 300)); },
       bo: function (ten) { return nho(ma + '.so', doc().filter(function (x) { return x.ten !== ten; })); },
       ve: function (o, mo, nhanSo) {
         var a = doc(), t = this; o.hidden = !a.length; if (!a.length) { o.innerHTML = ''; return; }
-        o.innerHTML = '<p class="ml-so-ten">' + nhanSo + '</p><ul>' + nhan(a, function (x, i) { return '<li><button type="button" data-mo="' + i + '">' + sach(x.ten) + '</button><button type="button" class="ml-xoa" data-bo="' + i + '" aria-label="Bỏ ' + sach(x.ten) + ' khỏi sổ">×</button></li>'; }) + '</ul>';
+        o.innerHTML = '<p class="ml-so-ten">' + nhanSo + '</p>' + (a.length > 8 ? '<label class="ml-tim">Tìm tên trong sổ<input type="search" autocomplete="off" placeholder="' + a.length + ' tên, gõ không dấu cũng được"></label>' : '') + '<ul>' + nhan(a, function (x, i) { return '<li><button type="button" data-mo="' + i + '">' + sach(x.ten) + '</button><button type="button" class="ml-xoa" data-bo="' + i + '" aria-label="Bỏ ' + sach(x.ten) + ' khỏi sổ">×</button></li>'; }) + '</ul>';
+        var tim = $('.ml-tim input', o); function loc() { var q = tim ? khongDau(tim.value.trim()) : '', dem = 0; $$('li', o).forEach(function (l, i) { l.hidden = q ? khongDau(a[i].ten).indexOf(q) < 0 : ++dem > 8; }); } if (tim) { tim.oninput = loc; loc(); }
         $$('[data-mo]', o).forEach(function (b) { b.onclick = function () { mo(a[so(b.dataset.mo)]); }; });
         $$('[data-bo]', o).forEach(function (b) { b.onclick = function () { if (!b.dataset.chac) { b.dataset.chac = 1; b.textContent = 'Bỏ?'; setTimeout(function () { delete b.dataset.chac; b.textContent = '×'; }, 2600); return; } t.bo(a[so(b.dataset.bo)].ten); t.ve(o, mo, nhanSo); }; });
       }
     };
   }
   /* Hàng nút dưới kết quả: lưu vào sổ, tải ảnh, chép chữ, in. */
+  /* Sao lưu mọi sổ trong máy (Bát Tự, Phi tinh, Tử Vi, quẻ, bản vẽ, tên thầy) ra một tệp, rồi nhập lại ở máy khác. */
+  var CAC_SO = ['bat-tu.so', 'huyen-khong.so', 'tu-vi.so', 'gieo-que.so', 'lap-cuc.so'];
+  function xuatSo() { var r = { loai: 'lichxua-so', ban: 1, so: {}, thay: nho('thay') || null }, n = 0; CAC_SO.forEach(function (k) { var a = nho(k); if (Array.isArray(a) && a.length) { r.so[k] = a; n += a.length; } }); if (n) { var t = new Date(); U.taiTep('so-lich-xua-' + t.getFullYear() + '-' + hai(t.getMonth() + 1) + '-' + hai(t.getDate()) + '.json', 'application/json', JSON.stringify(r)); } return n; }
+  function nhapSo(chu) {
+    var r = JSON.parse(chu), n = 0; if (!r || r.loai !== 'lichxua-so' || !r.so) throw 0;
+    CAC_SO.forEach(function (k) {
+      var moi = r.so[k], cu_ = nho(k); if (!Array.isArray(moi)) return; if (!Array.isArray(cu_)) cu_ = [];
+      var co = {}; cu_.forEach(function (x) { co[x.ten] = JSON.stringify(x.du); });
+      moi.forEach(function (x) { if (!x || typeof x.ten !== 'string' || !x.du || typeof x.du !== 'object') return; var t = x.ten.slice(0, 60); if (co[t] !== undefined) { if (co[t] === JSON.stringify(x.du)) return; var i = 2; while (co[t + ' (' + i + ')'] !== undefined) i++; t += ' (' + i + ')'; } co[t] = JSON.stringify(x.du); cu_.push({ ten: t, du: x.du }); n++; });
+      if (!nho(k, cu_.slice(0, 300))) throw 1;
+    });
+    if (r.thay && typeof r.thay === 'object' && !nho('thay')) nho('thay', { ten: String(r.thay.ten || ''), nghe: String(r.thay.nghe || '') });
+    return n;
+  }
   function hangNut(o, c) {
-    o.innerHTML = '<div class="ml-cat"><form class="ml-luu"><label>Đặt tên để lưu vào sổ<input name="ten" maxlength="40" autocomplete="off" placeholder="' + c.goiY + '"></label>' + nut + ' chinh" data-luu>Lưu lại</button></form><div class="hang">' + nut + '" data-anh>Tải ảnh về</button>' + nut + '" data-chep>Chép chữ</button>' + nut + '" data-in>In ra giấy</button></div><p class="mo ml-bao" role="status">Sổ nằm trong trình duyệt này, không gửi đi đâu. Xoá dữ liệu trình duyệt thì sổ mất.</p></div>';
+    var th = nho('thay') || {}, du0 = c.du() || {}, goiY = function () { return typeof c.goiY === 'function' ? c.goiY() : c.goiY; };
+    o.innerHTML = '<div class="ml-cat"><form class="ml-luu"><label>Đặt tên để lưu vào sổ<input name="ten" maxlength="60" autocomplete="off" placeholder="' + sach(goiY()) + '"></label>' + nut + ' chinh" data-luu>Lưu lại</button></form><div class="hang">' + nut + '" data-anh>Tải ảnh về</button>' + nut + '" data-chep>Chép chữ</button>' + nut + '" data-in>In ra giấy</button></div><p class="mo ml-bao" role="status">Sổ nằm trong trình duyệt này, không gửi đi đâu. Xoá dữ liệu trình duyệt thì sổ mất.</p>' +
+      '<details class="ml-sau ml-in-ky"><summary>Bản in có tên thầy và lời luận</summary><div class="mau"><label>Tên thầy, tên phòng xem<input data-thay="ten" maxlength="80" autocomplete="off"></label><label>Điện thoại, địa chỉ<input data-thay="nghe" maxlength="120" autocomplete="off"></label><label class="rong">Lời luận cho lá này<textarea data-ghi rows="5" maxlength="6000" placeholder="Viết ở đây, chữ hiện ở cuối bản in khổ A4"></textarea></label></div><p class="mo">Tên thầy được nhớ cho lần sau. Lời luận đi theo hồ sơ khi bạn bấm Lưu lại.</p></details>' +
+      '<details class="ml-sau ml-sao-luu"><summary>Sao lưu sổ, chuyển sang máy khác</summary><p>Một tệp chứa hết các sổ đã lưu ở Bát Tự, Phi tinh, Tử Vi, Gieo quẻ và Bản vẽ. Cất tệp ở chỗ riêng vì trong đó có tên và ngày sinh.</p><div class="hang">' + nut + '" data-xuat>Xuất tệp sao lưu</button><label class="nut ml-tep">Nhập tệp<input type="file" accept=".json,application/json"></label></div></details></div>';
+    var ghi = $('[data-ghi]', o); ghi.value = du0.ghi || ''; $$('[data-thay]', o).forEach(function (i) { i.value = th[i.dataset.thay] || ''; i.oninput = function () { th[i.dataset.thay] = i.value; nho('thay', th); }; });
+    if (du0.ghi) $('.ml-in-ky', o).open = true;
+    ghi.oninput = function () { if (c.ghi) c.ghi(ghi.value); };
+    $('[data-xuat]', o).onclick = function () { var n = xuatSo(); bao.textContent = n ? 'Đã xuất ' + n + ' hồ sơ ra một tệp.' : 'Sổ còn trống, chưa có gì để xuất.'; };
+    $('.ml-tep input', o).onchange = function () { var t = this.files[0], ip = this; if (!t) return; t.text().then(function (s) { var n = nhapSo(s); bao.textContent = n ? 'Đã thêm ' + n + ' hồ sơ vào sổ. Hồ sơ cũ vẫn còn nguyên.' : 'Tệp này không có hồ sơ nào mới.'; c.sau(); }).catch(function () { bao.textContent = 'Tệp này không phải sổ của Lịch Xưa, hoặc trình duyệt đang chặn ghi nhớ.'; }).then(function () { ip.value = ''; }); };
     var bao = $('.ml-bao', o), f = $('form', o);
-    f.onsubmit = function (e) { e.preventDefault(); var t = f.ten.value.trim() || c.goiY; bao.textContent = c.so.them(t, c.du()) ? 'Đã ghi “' + t + '” vào sổ. Lần sau mở trang, ông Đồ để sẵn ở đầu bài.' : 'Trình duyệt đang chặn ghi nhớ, nên chưa lưu được. Bạn tải ảnh về vậy.'; c.sau(); };
+    f.onsubmit = function (e) { e.preventDefault(); var t = f.ten.value.trim() || goiY(); bao.textContent = c.so.them(t, ghi.value.trim() ? Object.assign({}, c.du(), { ghi: ghi.value.trim() }) : boGhi(c.du())) ? 'Đã ghi “' + t + '” vào sổ. Lần sau mở trang, ông Đồ để sẵn ở đầu bài.' : 'Trình duyệt đang chặn ghi nhớ, nên chưa lưu được. Bạn tải ảnh về vậy.'; c.sau(); };
     $('[data-luu]', o).type = 'submit';
     $('[data-chep]', o).onclick = function () { U.chep(this, c.chu()); };
     $('[data-anh]', o).onclick = function () { var b = this, cu_ = b.textContent; b.disabled = true; b.textContent = 'Đang vẽ…'; c.anh().then(function (cv) { return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); }); }).then(function (bl) { U.taiTep(c.tep(), 'image/png', bl); bao.textContent = 'Ảnh đã tải về máy, đặt tên ' + c.tep() + '.'; }).catch(function () { bao.textContent = 'Chưa vẽ được ảnh. Bạn thử lại một lần nữa.'; }).then(function () { b.disabled = false; b.textContent = cu_; }); };
-    $('[data-in]', o).onclick = function () { inGiay(c.giay()); };
+    $('[data-in]', o).onclick = function () { inGiay(c.giay(), { thay: th, ghi: ghi.value.trim(), phep: c.phep ? c.phep() : '' }); };
   }
-  function inGiay(html) {
-    var o = d.createElement('div'); o.className = 'ml-giay than-bai cc ml'; o.innerHTML = html; d.body.appendChild(o); d.body.classList.add('ml-in');
+  function boGhi(x) { var r = Object.assign({}, x); delete r.ghi; return r; }
+  function inGiay(html, k) {
+    k = k || {}; var t = k.thay || {}, n = new Date(), o = d.createElement('div'); o.className = 'ml-giay than-bai cc ml';
+    o.innerHTML = (t.ten || t.nghe ? '<div class="ml-thay"><b>' + sach(t.ten || '') + '</b><span>' + sach(t.nghe || '') + '</span></div>' : '') + html + '<section class="ml-luan"><h3>Lời luận</h3>' + (k.ghi ? k.ghi.split(/\n+/).map(function (x) { return '<p>' + sach(x) + '</p>'; }).join('') : '<div class="ml-dong-ke"></div>') + '</section>' + (k.phep ? '<p class="ml-phep"><b>Phép tính:</b> ' + k.phep + '</p>' : '') + '<p class="ml-phep">In ngày ' + n.getDate() + '/' + (n.getMonth() + 1) + '/' + n.getFullYear() + '.</p>'; d.body.appendChild(o); d.body.classList.add('ml-in');
     function xong() { d.body.classList.remove('ml-in'); o.remove(); removeEventListener('afterprint', xong); } addEventListener('afterprint', xong); print();
   }
 
@@ -159,5 +184,6 @@
   }
 
   function anhTep(p) { return fetch(GOC + p).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (s) { var v = /viewBox="([^"]+)"/.exec(s)[1].split(/[\s,]+/).map(Number); s = s.replace(/<svg([^>]*)>/, function (m, a) { return '<svg' + a.replace(/\s(width|height)="[^"]*"/g, '') + ' width="' + v[2] + '" height="' + v[3] + '">'; }); return new Promise(function (ok) { var i = new Image(); i.onload = function () { i.tl = v[2] / v[3]; ok(i); }; i.onerror = function () { ok(null); }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); }); }).catch(function () { return null; }); }
+  U.ml = { mod: mod, nhan: nhan, le: le, nho: nho, cu: cu, noi: noi, cauNho: cauNho, giang: giang, dongThe: dongThe, ngheGiang: ngheGiang, nganKeo: nganKeo, soLuu: soLuu, hangNut: hangNut, inGiay: inGiay, giayVe: giayVe, choChu: choChu, khongDau: khongDau, soTra: soTra, anhTep: anhTep, anhCu: anhCu, MH: MH, HANH: HANH, MAU_H: MAU_H, CHU_H: CHU_H };
   function anhCu(dang) { return anhTep('cu-do/cu-do-' + dang + '.svg'); }
 

@@ -240,8 +240,8 @@
     return function (g) {
       var SO = soLuu('huyen-khong'), mo, bao = [], S = { mau: true, ten: '', van: 9, toa: 0, do: null, thay: false, ngay: { d: H.d, m: H.m, y: H.y }, phong: {}, namXem: 0 };
       function tinh() { S.b = P.tinhBan(S.van, S.toa, S.thay); S.nay = P.thoiDiem(S.ngay); S.nien = P.phi(S.nay.nien, true); S.nguyet = P.phi(S.nay.nguyet, true); }
-      function doi(x) { Object.assign(S, { ten: '', mau: false }, x); tinh(); bao.forEach(function (f) { f(); }); }
-      function du() { return { van: S.van, toa: S.toa, do: S.do, thay: S.thay, phong: Object.assign({}, S.phong) }; }
+      function doi(x) { Object.assign(S, { ten: '', mau: false, ghi: '' }, x); tinh(); bao.forEach(function (f) { f(); }); }
+      function du() { return { van: S.van, toa: S.toa, do: S.do, thay: S.thay, phong: Object.assign({}, S.phong), ghi: S.ghi || '' }; }
       function tuBam() { var m = /#nha=(\d),(\d+),([01])(?:,([\d.]+))?/.exec(location.hash); if (!m) return null; var v = +m[1], t = +m[2], x = m[4] === undefined ? null : +m[4]; return v >= 1 && v <= 9 && t < 24 && (x === null || x < 360) ? { van: v, toa: t, thay: m[3] === '1', do: x, phong: {} } : null; }
       window.addEventListener('hashchange', function () { if (tuBam()) location.reload(); });
       function duong() { return location.href.split('#')[0] + '#nha=' + [S.van, S.toa, S.thay ? 1 : 0].concat(S.do === null ? [] : [Math.round(S.do * 10) / 10]).join(','); }
@@ -273,7 +273,7 @@
           if (y !== null && !(y >= 1864 && y <= 2043)) return sai('Tôi chỉ có sổ từ năm 1864 đến 2043. Bạn xem lại năm giúp tôi.');
           if (x !== null && !(x >= 0 && x <= 360)) return sai('Số độ la bàn nằm trong khoảng 0 đến 360.');
           if (!n) return sai('Ngày xem không có thật, hoặc nằm ngoài khoảng 1900 đến 2100.');
-          doi({ van: so(f.van.value), toa: mod(so(f.son.value) + 12, 24), do: x === null ? null : mod(x, 360), thay: f.thay.checked, ngay: n, phong: S.mau ? {} : S.phong });
+          doi({ van: so(f.van.value), toa: mod(so(f.son.value) + 12, 24), do: x === null ? null : mod(x, 360), thay: f.thay.checked, ngay: n, phong: S.mau ? {} : S.phong, ghi: !S.mau && so(f.van.value) === S.van && mod(so(f.son.value) + 12, 24) === S.toa ? S.ghi : '' });
           khai.open = false; kq.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
         };
         function moSo() { SO.ve($('.ml-so-luu', o), function (x) { doi(Object.assign({ ngay: { d: H.d, m: H.m, y: H.y } }, x.du, { ten: x.ten, phong: Object.assign({}, x.du.phong) })); dien(); khai.open = false; }, 'Sổ nhà của bạn'); }
@@ -286,13 +286,13 @@
             banNha(S, { xoay: xoay, an: an }) + '<p class="hk-chu-giai"><span><b class="hk-vuong">' + S.nay.van + '</b> đang vượng</span><span><b class="hk-sinh">' + (S.nay.van % 9 + 1) + '</b> sắp tới</span><span>trái: sơn, phải: hướng, giữa: vận</span></p><div class="hang hk-lop">' + nut + ' gon" data-xoay>' + (xoay ? 'Đặt Nam lên trên' : 'Đặt mặt tiền lên trên') + '</button>' + nhan([['', 'Cả ba lớp'], ['chi-h', 'Chỉ hướng'], ['chi-m', 'Chỉ sơn'], ['chi-n', 'Chỉ năm']], function (z) { return nut + ' gon' + (an === z[0] ? ' chon' : '') + '" data-an="' + z[0] + '" aria-pressed="' + (an === z[0]) + '">' + z[1] + '</button>'; }) + '</div><p class="mo">Bấm vào ô nào, ông Đồ đọc ô ấy.</p>';
           $('[data-xoay]', kq).onclick = function () { xoay = !xoay; nho('huyen-khong.xoay', xoay); veBan(); };
           $$('[data-an]', kq).forEach(function (b) { b.onclick = function () { an = b.dataset.an; veBan(); }; });
-          if ($('[data-the]', kq)) $('[data-the]', kq).onclick = function () { doi({ thay: !S.thay, ten: S.ten, mau: S.mau }); };
-          if ($('[data-ke]', kq)) $('[data-ke]', kq).onclick = function () { doi({ toa: so(this.dataset.ke), ten: S.ten, mau: S.mau }); };
+          if ($('[data-the]', kq)) $('[data-the]', kq).onclick = function () { doi({ thay: !S.thay, ten: S.ten, mau: S.mau, ghi: S.ghi }); };
+          if ($('[data-ke]', kq)) $('[data-ke]', kq).onclick = function () { doi({ toa: so(this.dataset.ke), ten: S.ten, mau: S.mau, ghi: S.ghi }); };
         }
         var bg = null, lan = 0;
         function ve() {
           veBan(); dien(); bg = baiGiang($('.ml-bai-o', o), baiHK(S, mo2, veBan), 'huyen-khong', bg ? bg.o : 0);
-          hangNut($('.ml-duoi', o), { so: SO, goiY: 'Nhà hướng ' + PH[S.b.cungHuong] + ' ' + SON[S.b.huong], du: du, sau: moSo, tep: function () { return 'tinh-ban-phi-tinh.png'; }, chu: chuNha, anh: anhNha, giay: giayNha });
+          hangNut($('.ml-duoi', o), { so: SO, goiY: S.ten ? S.ten : 'Nhà hướng ' + PH[S.b.cungHuong] + ' ' + SON[S.b.huong], du: du, sau: moSo, tep: function () { return 'tinh-ban-phi-tinh.png'; }, chu: chuNha, anh: anhNha, giay: giayNha, ghi: function (x) { S.ghi = x; }, phep: function () { return 'Huyền Không Phi Tinh theo Thẩm thị, bàn vận ' + S.b.van + ', ' + (S.thay ? 'có dùng thế quái' : 'hạ quái') + (S.do === null ? ', hướng chọn theo sơn' : ', hướng đo ' + S.do + '°') + '; mỗi vận 20 năm, vận 9 từ 2024 đến 2043.'; } });
           var b = d.createElement('button'); b.type = 'button'; b.className = 'nut'; b.textContent = 'Chép đường dẫn căn này'; b.onclick = function () { U.chep(b, duong()); }; $('.ml-cat > .hang', o).appendChild(b); lan++;
         }
         function mo2(k) { mo(k); g.scrollIntoView({ block: 'start' }); }
