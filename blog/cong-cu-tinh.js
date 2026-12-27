@@ -229,14 +229,16 @@ XN.cc = (function (X) {
   function docLinkViec(Q) {
     return { viec: Object.prototype.hasOwnProperty.call(XN.VIEC, Q.viec) ? Q.viec : null, sinh: trongKhoang(Q.sinh, 1920, 2030), tu: docLinkNgay({ ngay: Q.tu }).ngay, trong: ['30', '60', '90', '180'].indexOf(Q.trong) >= 0 ? +Q.trong : null };
   }
-  function linkViec(x) { return '?viec=' + x.viec + (x.sinh ? '&sinh=' + x.sinh : '') + (x.tu ? '&tu=' + x.tu.d + '-' + x.tu.m + '-' + x.tu.y : '') + (x.trong && x.trong !== 60 ? '&trong=' + x.trong : ''); }
+  /* sinh = 0: người xem đã xoá trống ô năm sinh, mở link thì ô vẫn trống thay vì điền sẵn NAM_SINH. */
+  function linkViec(x) { return '?viec=' + x.viec + (x.sinh ? '&sinh=' + x.sinh : x.sinh === 0 ? '&sinh=0' : '') + (x.tu ? '&tu=' + x.tu.d + '-' + x.tu.m + '-' + x.tu.y : '') + (x.trong && x.trong !== 60 ? '&trong=' + x.trong : ''); }
   function docLinkTuoi(Q) {
     function nu(v) { return v === 'nu' ? true : v === 'nam' ? false : null; }
     return { viec: ['cuoi', 'lam', 'con'].indexOf(Q.viec) >= 0 ? Q.viec : null, sinh1: trongKhoang(Q.sinh1, 1930, 2030), sinh2: trongKhoang(Q.sinh2, 1930, 2030), nu1: nu(Q.gioi1), nu2: nu(Q.gioi2) };
   }
   function linkTuoi(x) { return '?sinh1=' + x.sinh1 + '&sinh2=' + x.sinh2 + (x.viec === 'cuoi' ? '&gioi1=' + (x.nu1 ? 'nu' : 'nam') + '&gioi2=' + (x.nu2 ? 'nu' : 'nam') : '') + '&viec=' + x.viec; }
 
-  var NAM_SINH = 1999; // năm sinh điền sẵn ở công cụ mới
+  /* Năm sinh điền sẵn ở mọi công cụ hỏi năm sinh. Đổi một chỗ này là đủ. */
+  var NAM_SINH = 1999;
 
   return { NAM_SINH: NAM_SINH, CUNG: CUNG, SAO: SAO, TRUNG_KHI: TRUNG_KHI, LO_BAN: LO_BAN, cungPhi: cungPhi, batTrach: batTrach, hopCung: hopCung, loBan: loBan, soDep: soDep, thanSo: thanSo, namCaNhan: namCaNhan, cungSao: cungSao, amNam: amNam, mocGio: mocGio, dayThang: dayThang, ngayLe: ngayLe, khoang: khoang, congNgay: congNgay, congThang: congThang, congLam: congLam, tuanISO: tuanISO, hopTuoi: hopTuoi, namSinhCon: namSinhCon, tuoi: tuoi, ics: ics, lapQue: lapQue, xemSo: xemSo, xemTen: xemTen, docLinkNgay: docLinkNgay, linkNgay: linkNgay, docLinkViec: docLinkViec, linkViec: linkViec, docLinkTuoi: docLinkTuoi, linkTuoi: linkTuoi };
 })(XN);
