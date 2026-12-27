@@ -58,7 +58,7 @@
 <b:elseif cond='data:view.isArchive'/><div class='dau-muc'><h1><data:view.archive.rangeMessage/></h1></div>
 <b:else/>{{DAU_TAT_CA}}</b:if>
 <b:if cond='not data:view.isHomepage'>{{DAY_MUC}}</b:if>
-<b:if cond='data:posts.empty'><p>Chưa có bài nào ở đây. Bạn xem <a href='/p/van-khan.html'>danh sách bài văn khấn</a>.</p>
+<b:if cond='data:posts.empty'><p style='margin:24px 0'>Chưa có bài nào ở đây. Bạn xem <a href='/p/van-khan.html'>danh sách bài văn khấn</a>.</p>
 <b:else/><div class='ds-bai'>
 <b:loop values='data:posts' var='post'><article expr:data-anh='data:post.featuredImage'><h3><a expr:href='data:post.url'><data:post.title/></a></h3><p><b:eval expr='snippet(data:post.body, {length: 150, links: false, linebreaks: false})'/></p><span class='nhan-bai' hidden='hidden'><b:loop values='data:post.labels' var='nhan'><data:nhan.name/>|</b:loop></span></article></b:loop>
 </div></b:if>

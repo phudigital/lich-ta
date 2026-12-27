@@ -23,7 +23,7 @@
   function moiQue() { var r = []; for (var h = 1; h < 9; h++) for (var t = 1; t < 9; t++) { var H = K.haoCua(t, h); r.push({ H: H, q: K.ten(H) }); } return r.sort(function (a, b) { return a.q.so - b.q.so; }); }
 
   U.dung['gieo-que'] = function (g) {
-    var SO = soLuu('gieo-que'), QUE = moiQue(), mo, moMai = null, moLuc = null, ranh = nho('gieo-que.ranh') || 'gioTy';
+    var SO = soLuu('gieo-que'), QUE = moiQue(), mo, moMai = null, moLuc = null, goc = M.theoLink(XN.lk.docQue), ranh = nho('gieo-que.ranh') || 'gioTy';
     var S = { ds: [7, 8, 7, 9, 8, 7], luc: { d: 15, m: 8, y: 2026, h: 9, p: 0 }, viec: 1, hoi: '', ghi: '', ten: '', mau: true }, A = { t: 7, h: 6, dong: 3, cach: 'gio', so: '', luc: null, hoi: '', ghi: '', mau: true };
     function tinhL() { var x = K.tuXu(S.ds); S.u = lucGieo(S.luc, ranh); S.L = K.lucHao(x.H, x.dong, { thang: S.u.thang, ngay: S.u.ngay }); S.D = K.dungThan(S.L, K.DUNG[S.viec][1]); }
     tinhL();
@@ -50,7 +50,7 @@
       var f = $('form', o), cho = $('.gq-cho', o), kq = $('.ml-kq', o), loi = $('.loi-nhap', o), khai = $('.ml-khai', o); dienLuc(f, 'g', gioNay(), ranh);
       function lap(ds) {
         var t = docLuc(f, 'g'); loi.hidden = !!t; if (!t) { loi.textContent = 'Bạn xem lại ngày giờ gieo ở trên.'; return; }
-        ranh = f.gr.value; nho('gieo-que.ranh', ranh); S.ds = ds; S.luc = t; S.viec = so(f.viec.value); S.hoi = f.hoi.value.trim(); S.ghi = ''; S.ten = ''; S.mau = false; tinhL(); ve(); khai.open = false; emCuon(kq);
+        ranh = f.gr.value; nho('gieo-que.ranh', ranh); S.ds = ds; S.luc = t; S.viec = so(f.viec.value); S.hoi = f.hoi.value.trim(); S.ghi = ''; S.ten = ''; S.mau = false; M.boLink(); tinhL(); ve(); khai.open = false; emCuon(kq);
       }
       function veCho() {
         cach = f.cach.value; loi.hidden = true;
@@ -76,12 +76,12 @@
       }
       f.onsubmit = function (e) { e.preventDefault(); }; $$('[name=cach]', f).forEach(function (r) { r.onchange = veCho; }); veCho();
       f.viec.onchange = function () { if (S.mau || !khai.open) { S.viec = so(f.viec.value); tinhL(); ve(); } };
-      moLuc = function (x) { var u = x.du; S.ds = u.ds; S.luc = u.luc; S.viec = u.viec; S.hoi = u.hoi || ''; S.ghi = u.ghi || ''; S.ten = x.ten; S.mau = false; if (u.ranh) ranh = u.ranh; dienLuc(f, 'g', S.luc, ranh); f.hoi.value = S.hoi; f.viec.value = S.viec; tinhL(); khai.open = false; ve(); emCuon(kq); };
+      moLuc = function (x) { var u = x.du; S.ds = u.ds; S.luc = u.luc; S.viec = u.viec; S.hoi = u.hoi || ''; S.ghi = u.ghi || ''; S.ten = x.ten; S.mau = false; if (u.ranh) ranh = u.ranh; dienLuc(f, 'g', S.luc, ranh); f.hoi.value = S.hoi; f.viec.value = S.viec; tinhL(); khai.open = false; ve(); if (!x.im) { M.boLink(); emCuon(kq); } };
       function moSo() { SO.ve($('.ml-so-luu', o), moHo, 'Quẻ đã lưu'); }
       function ve() {
         kq.innerHTML = '<div class="ml-dau-kq"><p class="ml-ten-kq">' + (S.mau ? '<span class="ml-chip ml-mau">Quẻ mẫu</span> ' : '') + '<b>' + (S.hoi ? sach(S.hoi) : S.ten ? sach(S.ten) : K.DUNG[S.viec][0]) + '</b></p></div>' + banLuc() + docLuc_();
         $('[data-viec]', kq).onchange = function () { S.viec = so(this.value); f.viec.value = S.viec; tinhL(); ve(); var z = $('[data-viec]', kq); z.focus({ preventScroll: true }); };
-        hangNut($('.ml-duoi', o), { so: SO, goiY: S.ten ? S.ten : S.hoi ? S.hoi.slice(0, 50) : S.L.que.ten + ' ' + hai(S.luc.d) + '-' + hai(S.luc.m) + '-' + S.luc.y, du: function () { return { kieu: 'luc', ds: S.ds, luc: S.luc, viec: S.viec, hoi: S.hoi, ranh: ranh, ghi: S.ghi }; }, ghi: function (x) { S.ghi = x; }, sau: moSo, tep: function () { return 'que-luc-hao.png'; }, chu: chuL, anh: anhL, giay: function () { return '<h2>' + (S.hoi ? sach(S.hoi) : 'Quẻ Lục Hào') + '</h2>' + banLuc(1) + docLuc_(1) + '<p>Lập tại www.lichxua.com. Tri thức truyền thống, để tham khảo.</p>'; }, phep: phepL });
+        hangNut($('.ml-duoi', o), { so: SO, goiY: S.ten ? S.ten : S.hoi ? S.hoi.slice(0, 50) : S.L.que.ten + ' ' + hai(S.luc.d) + '-' + hai(S.luc.m) + '-' + S.luc.y, du: function () { return { kieu: 'luc', ds: S.ds, luc: S.luc, viec: S.viec, hoi: S.hoi, ranh: ranh, ghi: S.ghi }; }, ghi: function (x) { S.ghi = x; }, sau: moSo, tep: function () { return 'que-luc-hao.png'; }, link: { loi: 'Link mở lại đúng quẻ này. Link có ghi sáu hào, lúc gieo và loại việc. Câu hỏi của bạn thì không ghi.', duoi: function () { return XN.lk.vietQue({ kieu: 'luc', ds: S.ds, luc: S.luc, viec: S.viec, ranh: ranh }); } }, chu: chuL, anh: anhL, giay: function () { return '<h2>' + (S.hoi ? sach(S.hoi) : 'Quẻ Lục Hào') + '</h2>' + banLuc(1) + docLuc_(1) + '<p>Lập tại www.lichxua.com. Tri thức truyền thống, để tham khảo.</p>'; }, phep: phepL });
       }
       moSo(); ve();
     }
@@ -136,9 +136,9 @@
       f.onsubmit = function (e) {
         e.preventDefault(); var t = docLuc(f, 'g'), c = f.cach.value, r = null; if (t) { ranh = f.gr.value; nho('gieo-que.ranh', ranh); var u = lucGieo(t, ranh); if (c === 'gio') r = K.theoGio(u.am, u.chiGio); else if (c === 'tay') r = { t: so(f.t.value), h: so(f.h.value), dong: so(f.dong.value) }; else { var ds = (f.so.value.match(/\d{1,12}/g) || []).map(Number).filter(function (n) { return n > 0; }).slice(0, 3); if (ds.length > 1) { r = K.theoSo(ds, u.chiGio); A.so = ds.join(' '); } } }
         loi.hidden = !!r; if (!r) { loi.textContent = t ? 'Bạn gõ ít nhất hai con số lớn hơn 0.' : 'Bạn xem lại ngày giờ ở trên.'; return; }
-        A.t = r.t; A.h = r.h; A.dong = r.dong; A.giai = r.giai; A.cach = c; A.luc = t; A.hoi = f.hoi.value.trim(); A.ghi = ''; A.ten = ''; A.mau = false; tinh(); ve(); khai.open = false; emCuon(kq);
+        A.t = r.t; A.h = r.h; A.dong = r.dong; A.giai = r.giai; A.cach = c; A.luc = t; A.hoi = f.hoi.value.trim(); A.ghi = ''; A.ten = ''; A.mau = false; M.boLink(); tinh(); ve(); khai.open = false; emCuon(kq);
       };
-      moMai = function (x) { var u = x.du; A = { t: u.t, h: u.h, dong: u.dong, cach: u.cach, so: u.so || '', luc: u.luc, hoi: u.hoi || '', ghi: u.ghi || '', ten: x.ten, mau: false }; if (u.ranh) ranh = u.ranh; dienLuc(f, 'g', A.luc, ranh); f.hoi.value = A.hoi; f.cach.value = 'tay'; veCho(); tinh(); if (A.cach === 'gio') A.giai = K.theoGio(A.u.am, A.u.chiGio).giai; ve(); khai.open = false; emCuon(kq); };
+      moMai = function (x) { var u = x.du; A = { t: u.t, h: u.h, dong: u.dong, cach: u.cach, so: u.so || '', luc: u.luc, hoi: u.hoi || '', ghi: u.ghi || '', ten: x.ten, mau: false }; if (u.ranh) ranh = u.ranh; dienLuc(f, 'g', A.luc, ranh); f.hoi.value = A.hoi; f.cach.value = 'tay'; veCho(); tinh(); if (A.cach === 'gio') A.giai = K.theoGio(A.u.am, A.u.chiGio).giai; ve(); khai.open = false; if (!x.im) { M.boLink(); emCuon(kq); } };
       function moSo() { SO.ve($('.ml-so-luu', o), moHo, 'Quẻ đã lưu'); }
       function ban(giay) {
         var m = A.M, T_ = giay ? 'div' : 'button', o_ = function (nhan_, H, q, dg, chu_) { return '<' + T_ + (giay ? '' : ' type="button" data-g="que:' + q.so + '"') + ' class="gq-la"><small>' + nhan_ + '</small>' + hinhQue(H, dg, 90, q.du) + '<b>' + q.du + '</b><small>' + chu_ + '</small></' + T_ + '>'; };
@@ -148,7 +148,7 @@
         var m = A.M, q = function (s) { return 'quẻ ' + K.DON[s][0] + ' (' + CG.QUAI_Y[s][1] + ', hành ' + K.DON[s][3] + ')'; }, d_ = function (r) { return '<b>' + r[0] + '</b>, ' + r[1]; }, diem = m.quanHe[2] * 2 + m.hoTren[2] * .5 + m.hoDuoi[2] * .5 + m.quanHeBien[2] + (m.mua && /vượng|tướng/i.test(m.mua) ? 1 : 0);
         return '<h3>Thể và dụng</h3>' + hang([['Thể (người hỏi)', q(m.the) + ', nằm ' + (m.theDuoi ? 'dưới' : 'trên') + '. Trong tháng này đang ' + m.mua + '.'], ['Dụng (việc hỏi)', q(m.dung) + ', có ' + tenHao(m.dong - 1) + ' động.'], ['Lúc đầu', d_(m.quanHe)], ['Ở giữa', d_(m.hoTren) + '; ' + d_(m.hoDuoi)], ['Về sau', d_(m.quanHeBien)], ['Gọn lại', diem >= 3 ? 'Phần nâng đỡ nhiều hơn, việc có đà.' : diem >= -1 ? 'Được có mất có, nên liệu sức mà làm.' : 'Phần hao và cản nhiều hơn, nên đợi hoặc làm nhỏ thôi.']]) + '<h3>Ý ba quẻ</h3>' + hang([[m.chu.ten, yQue(m.chu.so).join(' ')], [m.ho.ten, yQue(m.ho.so)[0]], [m.bien.ten, yQue(m.bien.so).join(' ')]]);
       }
-      function phep() { return { gio: 'số năm, tháng, ngày âm lịch và giờ, chia 8 lấy quẻ, chia 6 lấy hào động', so: 'lấy từ các số ' + A.so, tay: 'người xem tự chọn quẻ' }[A.cach] + '; số quẻ theo Tiên Thiên; ngày mới bắt đầu từ ' + (ranh === 'gioTy' ? '23 giờ' : '0 giờ') + '.'; }
+      function phep() { return { gio: 'số năm, tháng, ngày âm lịch và giờ, chia 8 lấy quẻ, chia 6 lấy hào động', so: A.so ? 'lấy từ các số ' + A.so : 'lấy từ các con số người gieo đưa ra', tay: 'người xem tự chọn quẻ' }[A.cach] + '; số quẻ theo Tiên Thiên; ngày mới bắt đầu từ ' + (ranh === 'gioTy' ? '23 giờ' : '0 giờ') + '.'; }
       function chu() { var m = A.M; return (A.hoi ? 'Việc hỏi: ' + A.hoi + '\n' : '') + 'Mai Hoa, lúc ' + hai(A.luc.h) + ':' + hai(A.luc.p || 0) + ' ngày ' + ngan(A.luc) + '\nQuẻ chính: ' + m.chu.du + ', động ' + tenHao(m.dong - 1) + '\nQuẻ hỗ: ' + m.ho.du + '\nQuẻ biến: ' + m.bien.du + '\nThể ' + K.DON[m.the][0] + ' ' + K.DON[m.the][3] + ', dụng ' + K.DON[m.dung][0] + ' ' + K.DON[m.dung][3] + ': ' + m.quanHe[0] + ' (' + m.quanHe[1] + ')\nPhép tính: ' + phep() + '\nLập tại www.lichxua.com'; }
       function anh() {
         return choChu().then(function () {
@@ -159,7 +159,7 @@
       }
       function ve() {
         kq.innerHTML = '<div class="ml-dau-kq"><p class="ml-ten-kq">' + (A.mau ? '<span class="ml-chip ml-mau">Quẻ của giờ này</span> ' : '') + '<b>' + (A.hoi ? sach(A.hoi) : A.M.chu.du) + '</b></p></div>' + ban() + doc();
-        hangNut($('.ml-duoi', o), { so: SO, goiY: A.ten ? A.ten : A.hoi ? A.hoi.slice(0, 50) : 'Mai Hoa ' + A.M.chu.ten + ' ' + hai(A.luc.d) + '-' + hai(A.luc.m) + '-' + A.luc.y, du: function () { return { kieu: 'mai', t: A.t, h: A.h, dong: A.dong, cach: A.cach, so: A.so, luc: A.luc, hoi: A.hoi, ranh: ranh, ghi: A.ghi }; }, ghi: function (x) { A.ghi = x; }, sau: moSo, tep: function () { return 'que-mai-hoa.png'; }, chu: chu, anh: anh, giay: function () { return '<h2>' + (A.hoi ? sach(A.hoi) : 'Quẻ Mai Hoa') + '</h2>' + ban(1) + doc() + '<p>Lập tại www.lichxua.com. Tri thức truyền thống, để tham khảo.</p>'; }, phep: phep });
+        hangNut($('.ml-duoi', o), { so: SO, goiY: A.ten ? A.ten : A.hoi ? A.hoi.slice(0, 50) : 'Mai Hoa ' + A.M.chu.ten + ' ' + hai(A.luc.d) + '-' + hai(A.luc.m) + '-' + A.luc.y, du: function () { return { kieu: 'mai', t: A.t, h: A.h, dong: A.dong, cach: A.cach, so: A.so, luc: A.luc, hoi: A.hoi, ranh: ranh, ghi: A.ghi }; }, ghi: function (x) { A.ghi = x; }, sau: moSo, tep: function () { return 'que-mai-hoa.png'; }, link: { loi: 'Link mở lại đúng quẻ này. Link có ghi quẻ, hào động và lúc gieo. Câu hỏi và các con số bạn đưa ra thì không ghi.', duoi: function () { return XN.lk.vietQue({ kieu: 'mai', t: A.t, h: A.h, dong: A.dong, cach: A.cach, luc: A.luc, ranh: ranh }); } }, chu: chu, anh: anh, giay: function () { return '<h2>' + (A.hoi ? sach(A.hoi) : 'Quẻ Mai Hoa') + '</h2>' + ban(1) + doc() + '<p>Lập tại www.lichxua.com. Tri thức truyền thống, để tham khảo.</p>'; }, phep: phep });
       }
       A.luc = gioNay(); var u0 = lucGieo(A.luc, ranh); Object.assign(A, K.theoGio(u0.am, u0.chiGio)); tinh(); ve(); moSo();
     }
@@ -173,5 +173,6 @@
         ['Nạp giáp tám quẻ thuần', bang(['Quẻ', 'Sơ', 'Nhị', 'Tam', 'Tứ', 'Ngũ', 'Thượng'], [1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return ['<b>' + K.DON[i][0] + '</b>'].concat(K.nap(K.haoCua(i, i)).map(function (n) { return CAN[n.can] + ' ' + CHI[n.chi]; })); }))], ['Tám cung và quẻ thuộc cung', bang(['Cung'].concat(K.DOI), [1, 2, 3, 4, 5, 6, 7, 8].map(function (c) { return ['<b>' + K.DON[c][0] + '</b>'].concat(K.DOI.map(function (_, d_) { return QUE.filter(function (x) { var y = K.cungCua(x.H); return y.cung === c && y.doi === d_; })[0].q.ten; })); }))]], '<p>Quên tên quẻ thì gõ vài chữ, tôi lật sổ cho.</p>');
     }
     mo = nganKeo(g, [['luc-hao', 'Lục Hào', trangLuc, 'rua-ran'], ['mai-hoa', 'Mai Hoa', trangMai, 'canh-mai'], ['64-que', '64 quẻ', trang64, 'ban-tinh'], ['tra', 'Sổ tra', trangTra, 'but-nghien']]);
+    if (goc) moHo({ ten: '', im: true, du: goc });
   };
 

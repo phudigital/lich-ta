@@ -179,3 +179,46 @@ XN.bt = (function (X) {
 
   return { HANH: HANH, TANG: TANG, TRUONG_SINH: TS, TIET: TIET, tru: tru, ten: ten, hanhCan: hanhCan, than: thanCua, truongSinh: truongSinh, khongVong: khongVong, napAm: napAm, phuongTrinhThoiGian: phuongTrinhThoiGian, mocTiet: mocTiet, laSo: laSo, luuNien: luuNien };
 })(XN);
+
+/* ===== Link mở lại đúng lá số, quẻ, căn nhà. Mọi thứ nằm sau dấu # nên trình duyệt không gửi lên máy chủ.
+   Không bao giờ ghi tên, câu hỏi, ghi chú, năm sinh người ở vào link. Giá trị lạ thì trả null, công cụ mở như thường. ===== */
+XN.lk = (function (XN) {
+  'use strict';
+  function h2(n) { return (n < 10 ? '0' : '') + n; }
+  function tach(bam, khoa) { if (bam.indexOf('#' + khoa + '=') !== 0) return null; var r = {}; bam.slice(1).split('&').forEach(function (x) { var i = x.indexOf('='); if (i > 0) r[x.slice(0, i)] = x.slice(i + 1); }); return r; }
+  function ghep(ds) { return '#' + ds.filter(function (x) { return x[1] !== '' && x[1] !== null && x[1] !== undefined; }).map(function (x) { return x[0] + '=' + x[1]; }).join('&'); }
+  function chuNgay(o) { return o.y + '-' + h2(o.m) + '-' + h2(o.d); }
+  function docNgay(s) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''), o = m && { d: +m[3], m: +m[2], y: +m[1] }; return o && o.y >= 1900 && o.y <= 2100 && XN.hopLe(o.d, o.m, o.y) ? o : null; }
+  function docGio(s) { var m = /^(\d\d)\.(\d\d)$/.exec(s || ''); return m && +m[1] < 24 && +m[2] < 60 ? { h: +m[1], p: +m[2] } : null; }
+  function mot(s, ds, macDinh) { return ds.indexOf(s) >= 0 ? s : macDinh; }
+  function nguyen(s, a, b, macDinh) { return /^-?\d{1,4}$/.test(s || '') && +s >= a && +s <= b ? +s : macDinh; }
+
+  /* Bát Tự: nơi sinh chỉ ghi khi người xem chọn giờ Mặt Trời */
+  function vietBatTu(o) { return ghep([['sinh', chuNgay(o)], ['gio', o.khongGio ? '' : h2(o.h) + '.' + h2(o.p)], ['gt', o.nu ? 'nu' : 'nam'], ['mui', o.mui === 7 ? '' : o.mui], ['he', o.heGio === 'dan' ? '' : o.heGio], ['noi', o.heGio === 'dan' ? '' : o.kinhDo.toFixed(2)], ['ranh', o.ranh === 'nuaDem' ? '' : o.ranh], ['chieu', o.chieu]]); }
+  function docBatTu(bam, noi) {
+    var r = tach(bam, 'sinh'), n = r && docNgay(r.sinh), g = r && (r.gio === undefined ? { h: 12, p: 0, khong: true } : docGio(r.gio)); if (!n || !g || !/^(nam|nu)$/.test(r.gt || '')) return null;
+    return { d: n.d, m: n.m, y: n.y, h: g.h, p: g.p, khongGio: !!g.khong, nu: r.gt === 'nu', mui: nguyen(r.mui, -12, 14, 7), heGio: mot(r.he, ['dan', 'tb', 'that'], 'dan'), kinhDo: +mot(r.noi, noi, '105.85'), ranh: mot(r.ranh, ['nuaDem', 'gioTy', 'tachTy'], 'nuaDem'), chieu: mot(r.chieu, ['thuan', 'nghich'], '') };
+  }
+  /* Tử Vi: phái ghi bằng số thứ tự của từng lựa chọn, theo đúng thứ tự trong XN.tv.PHAI */
+  function vietTuVi(o, phai) { var P = XN.tv.PHAI; return ghep([['sinh', chuNgay(o)], ['gio', h2(o.h)], ['gt', o.nu ? 'nu' : 'nam'], ['phai', Object.keys(P).map(function (k) { return Object.keys(P[k][1]).indexOf(phai[k]); }).join('')]]); }
+  function docTuVi(bam) {
+    var r = tach(bam, 'sinh'), n = r && docNgay(r.sinh), P = XN.tv.PHAI, phai = XN.tv.phaiMau('nam'); if (!n || !/^([01]\d|2[0-3])$/.test(r.gio || '') || !/^(nam|nu)$/.test(r.gt || '')) return null;
+    Object.keys(P).forEach(function (k, i) { var v = Object.keys(P[k][1])[(r.phai || '').charAt(i)]; if (v) phai[k] = v; });
+    return { d: n.d, m: n.m, y: n.y, h: +r.gio, nu: r.gt === 'nu', phai: phai };
+  }
+  /* Quẻ: Lục Hào ghi sáu lần gieo từ hào Sơ, Mai Hoa ghi quẻ trên, quẻ dưới, hào động. Không ghi các con số người gieo đưa ra. */
+  function luc(t, ranh) { return [['luc', chuNgay(t) + '-' + h2(t.h) + '.' + h2(t.p || 0)], ['ranh', ranh === 'nuaDem' ? 'nuaDem' : '']]; }
+  function vietQue(u) { return ghep((u.kieu === 'mai' ? [['mai', u.t + '-' + u.h + '-' + u.dong], ['cach', u.cach]] : [['que', u.ds.join('')], ['viec', u.viec]]).concat(luc(u.luc, u.ranh))); }
+  function docQue(bam) {
+    var r = tach(bam, 'que'), mai = r ? null : tach(bam, 'mai'), x = r || mai; if (!x) return null;
+    var l = x.luc || '', n = docNgay(l.slice(0, 10)), g = l.charAt(10) === '-' ? docGio(l.slice(11)) : null; if (!n || !g) return null;
+    var o = { luc: { d: n.d, m: n.m, y: n.y, h: g.h, p: g.p }, ranh: x.ranh === 'nuaDem' ? 'nuaDem' : 'gioTy' }, m;
+    if (r) { if (!/^[6-9]{6}$/.test(r.que)) return null; o.kieu = 'luc'; o.ds = r.que.split('').map(Number); o.viec = nguyen(r.viec, 0, XN.kd.DUNG.length - 1, 1); return o; }
+    m = /^([1-8])-([1-8])-([1-6])$/.exec(mai.mai); if (!m) return null; o.kieu = 'mai'; o.t = +m[1]; o.h = +m[2]; o.dong = +m[3]; o.cach = mot(mai.cach, ['gio', 'so', 'tay'], 'tay'); return o;
+  }
+  /* Lập cực: chỉ hướng nhà, năm xây và cách tính */
+  function vietNha(s) { return ghep([['huong', Math.round(s.do * 100) / 100 % 360], ['nam', s.nam], ['thay', s.thay ? 1 : ''], ['chia', s.chia === 'luoi' ? 'luoi' : '']]); }
+  function docNha(bam) { var r = tach(bam, 'huong'), n = r && nguyen(r.nam, 1864, 2043, 0); return n && /^\d{1,3}(\.\d{1,2})?$/.test(r.huong) && +r.huong < 360 ? { do: +r.huong, nam: n, thay: r.thay === '1', chia: r.chia === 'luoi' ? 'luoi' : 'quat' } : null; }
+
+  return { vietBatTu: vietBatTu, docBatTu: docBatTu, vietTuVi: vietTuVi, docTuVi: docTuVi, vietQue: vietQue, docQue: docQue, vietNha: vietNha, docNha: docNha };
+})(XN);

@@ -133,9 +133,12 @@
     if (r.thay && typeof r.thay === 'object' && !nho('thay')) nho('thay', { ten: String(r.thay.ten || ''), nghe: String(r.thay.nghe || '') });
     return n;
   }
+  /* Công cụ mở theo link: `doc` đọc phần sau dấu #. Dán link khác vào cùng trang thì tải lại; lập cái mới thì bỏ link cũ khỏi thanh địa chỉ. */
+  function theoLink(doc) { window.addEventListener('hashchange', function () { if (doc(location.hash)) location.reload(); }); return doc(location.hash); }
+  function boLink() { if (location.hash) try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {} }
   function hangNut(o, c) {
     var th = nho('thay') || {}, du0 = c.du() || {}, goiY = function () { return typeof c.goiY === 'function' ? c.goiY() : c.goiY; };
-    o.innerHTML = '<div class="ml-cat"><form class="ml-luu"><label>Đặt tên để lưu vào sổ<input name="ten" maxlength="60" autocomplete="off" placeholder="' + sach(goiY()) + '"></label>' + nut + ' chinh" data-luu>Lưu lại</button></form><div class="hang">' + nut + '" data-anh>Tải ảnh về</button>' + nut + '" data-chep>Chép chữ</button>' + nut + '" data-in>In ra giấy</button></div><p class="mo ml-bao" role="status">Sổ nằm trong trình duyệt này, không gửi đi đâu. Xoá dữ liệu trình duyệt thì sổ mất.</p>' +
+    o.innerHTML = '<div class="ml-cat"><form class="ml-luu"><label>Đặt tên để lưu vào sổ<input name="ten" maxlength="60" autocomplete="off" placeholder="' + sach(goiY()) + '"></label>' + nut + ' chinh" data-luu>Lưu lại</button></form><div class="hang">' + nut + '" data-anh>Tải ảnh về</button>' + nut + '" data-chep>Chép chữ</button>' + (c.link ? nut + '" data-link>Chép link</button>' : '') + nut + '" data-in>In ra giấy</button></div>' + (c.link ? '<p class="mo">' + c.link.loi + ' Phần sau dấu # không gửi lên máy chủ, nhưng ai có link thì mở xem được.</p>' : '') + '<p class="mo ml-bao" role="status">Sổ nằm trong trình duyệt này, không gửi đi đâu. Xoá dữ liệu trình duyệt thì sổ mất.</p>' +
       '<details class="ml-sau ml-in-ky"><summary>Bản in có tên thầy và lời luận</summary><div class="mau"><label>Tên thầy, tên phòng xem<input data-thay="ten" maxlength="80" autocomplete="off"></label><label>Điện thoại, địa chỉ<input data-thay="nghe" maxlength="120" autocomplete="off"></label><label class="rong">Lời luận cho lá này<textarea data-ghi rows="5" maxlength="6000" placeholder="Viết ở đây, chữ hiện ở cuối bản in khổ A4"></textarea></label></div><p class="mo">Tên thầy được nhớ cho lần sau. Lời luận đi theo hồ sơ khi bạn bấm Lưu lại.</p></details>' +
       '<details class="ml-sau ml-sao-luu"><summary>Sao lưu sổ, chuyển sang máy khác</summary><p>Một tệp chứa hết các sổ đã lưu ở Bát Tự, Phi tinh, Tử Vi, Gieo quẻ và Bản vẽ. Cất tệp ở chỗ riêng vì trong đó có tên và ngày sinh.</p><div class="hang">' + nut + '" data-xuat>Xuất tệp sao lưu</button><label class="nut ml-tep">Nhập tệp<input type="file" accept=".json,application/json"></label></div></details></div>';
     var ghi = $('[data-ghi]', o); ghi.value = du0.ghi || ''; $$('[data-thay]', o).forEach(function (i) { i.value = th[i.dataset.thay] || ''; i.oninput = function () { th[i.dataset.thay] = i.value; nho('thay', th); }; });
@@ -146,6 +149,7 @@
     var bao = $('.ml-bao', o), f = $('form', o);
     f.onsubmit = function (e) { e.preventDefault(); var t = f.ten.value.trim() || goiY(); bao.textContent = c.so.them(t, ghi.value.trim() ? Object.assign({}, c.du(), { ghi: ghi.value.trim() }) : boGhi(c.du())) ? 'Đã ghi “' + t + '” vào sổ. Lần sau mở trang, ông Đồ để sẵn ở đầu bài.' : 'Trình duyệt đang chặn ghi nhớ, nên chưa lưu được. Bạn tải ảnh về vậy.'; c.sau(); };
     $('[data-luu]', o).type = 'submit';
+    if (c.link) $('[data-link]', o).onclick = function () { U.chep(this, location.href.split('#')[0] + c.link.duoi()); };
     $('[data-chep]', o).onclick = function () { U.chep(this, c.chu()); };
     $('[data-anh]', o).onclick = function () { var b = this, cu_ = b.textContent; b.disabled = true; b.textContent = 'Đang vẽ…'; c.anh().then(function (cv) { return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); }); }).then(function (bl) { U.taiTep(c.tep(), 'image/png', bl); bao.textContent = 'Ảnh đã tải về máy, đặt tên ' + c.tep() + '.'; }).catch(function () { bao.textContent = 'Chưa vẽ được ảnh. Bạn thử lại một lần nữa.'; }).then(function () { b.disabled = false; b.textContent = cu_; }); };
     $('[data-in]', o).onclick = function () { inGiay(c.giay(), { thay: th, ghi: ghi.value.trim(), phep: c.phep ? c.phep() : '' }); };
@@ -184,6 +188,6 @@
   }
 
   function anhTep(p) { return fetch(GOC + p).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (s) { var v = /viewBox="([^"]+)"/.exec(s)[1].split(/[\s,]+/).map(Number); s = s.replace(/<svg([^>]*)>/, function (m, a) { return '<svg' + a.replace(/\s(width|height)="[^"]*"/g, '') + ' width="' + v[2] + '" height="' + v[3] + '">'; }); return new Promise(function (ok) { var i = new Image(); i.onload = function () { i.tl = v[2] / v[3]; ok(i); }; i.onerror = function () { ok(null); }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); }); }).catch(function () { return null; }); }
-  U.ml = { mod: mod, nhan: nhan, le: le, nho: nho, cu: cu, noi: noi, cauNho: cauNho, giang: giang, dongThe: dongThe, ngheGiang: ngheGiang, nganKeo: nganKeo, soLuu: soLuu, hangNut: hangNut, inGiay: inGiay, giayVe: giayVe, choChu: choChu, khongDau: khongDau, soTra: soTra, anhTep: anhTep, anhCu: anhCu, MH: MH, HANH: HANH, MAU_H: MAU_H, CHU_H: CHU_H };
+  U.ml = { mod: mod, nhan: nhan, le: le, nho: nho, cu: cu, noi: noi, cauNho: cauNho, giang: giang, dongThe: dongThe, ngheGiang: ngheGiang, nganKeo: nganKeo, soLuu: soLuu, hangNut: hangNut, theoLink: theoLink, boLink: boLink, inGiay: inGiay, giayVe: giayVe, choChu: choChu, khongDau: khongDau, soTra: soTra, anhTep: anhTep, anhCu: anhCu, MH: MH, HANH: HANH, MAU_H: MAU_H, CHU_H: CHU_H };
   function anhCu(dang) { return anhTep('cu-do/cu-do-' + dang + '.svg'); }
 

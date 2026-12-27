@@ -62,7 +62,7 @@
   var SAI_TV = 'Ngày này không có thật, hoặc nằm ngoài khoảng 1900 đến 2100. Chọn âm lịch thì xem lại tháng thiếu và tháng nhuận.';
 
   U.dung['la-so-tu-vi'] = function (g) {
-    var SO = soLuu('tu-vi'), nay = new Date(), S = { mau: true, ten: '', ghi: '', o: { d: 15, m: 8, y: 1992, h: 9, nu: false }, phai: nho('tu-vi.phai') || T.phaiMau('nam'), nam: nay.getFullYear(), day: nho('tu-vi.day'), chon: null, hai: null, tenHai: '' }, bao = [];
+    var SO = soLuu('tu-vi'), nay = new Date(), S = { mau: true, ten: '', ghi: '', o: { d: 15, m: 8, y: 1992, h: 9, nu: false }, phai: nho('tu-vi.phai') || T.phaiMau('nam'), nam: nay.getFullYear(), day: nho('tu-vi.day'), chon: null, hai: null, tenHai: '' }, bao = [], goc = M.theoLink(XN.lk.docTuVi);
     var amNay = XN.sangAm(nay.getDate(), nay.getMonth() + 1, nay.getFullYear()); if (amNay && amNay.y) S.nam = amNay.y;
     function tinh() { S.L = T.laSo(Object.assign({}, S.o, { phai: S.phai })); S.v = T.luuNien(S.L, S.nam); if (S.hai) S.L2 = T.laSo(Object.assign({}, S.hai, { phai: S.phai })); }
     function doi(o, ten, mau) { S.o = { d: o.d, m: o.m, y: o.y, h: o.h, nu: !!o.nu }; if (o.phai) S.phai = Object.assign(T.phaiMau('nam'), o.phai); S.ghi = o.ghi || ''; S.ten = ten || ''; S.mau = !!mau; S.chon = null; tinh(); bao.forEach(function (f) { f(); }); }
@@ -83,10 +83,10 @@
       if (f.bt) f.bt.onchange = function () { var x = ds[so(f.bt.value)]; if (x) { dienTV(f, 'n', x.du); f.ten.value = x.ten; } };
       f.onsubmit = function (e) {
         e.preventDefault(); var n = docTV(f, 'n'); loi.hidden = !!n; if (!n) { loi.textContent = SAI_TV; return; }
-        n.phai = {}; Object.keys(T.PHAI).forEach(function (k) { n.phai[k] = f['p_' + k].value; }); nho('tu-vi.phai', n.phai); if (!S.mau && ['d', 'm', 'y', 'h', 'nu'].every(function (k) { return n[k] === S.o[k]; })) n.ghi = S.ghi; doi(n, f.ten.value.trim()); khai.open = false; emCuon(kq);
+        n.phai = {}; Object.keys(T.PHAI).forEach(function (k) { n.phai[k] = f['p_' + k].value; }); nho('tu-vi.phai', n.phai); if (!S.mau && ['d', 'm', 'y', 'h', 'nu'].every(function (k) { return n[k] === S.o[k]; })) n.ghi = S.ghi; M.boLink(); doi(n, f.ten.value.trim()); khai.open = false; emCuon(kq);
       };
       function dien() { dienTV(f, 'n', S.o); f.ten.value = S.ten; dienPhai(); }
-      function moSo() { SO.ve($('.ml-so-luu', o), function (x) { doi(x.du, x.ten); dien(); khai.open = false; }, 'Sổ của bạn'); }
+      function moSo() { SO.ve($('.ml-so-luu', o), function (x) { M.boLink(); doi(x.du, x.ten); dien(); khai.open = false; }, 'Sổ của bạn'); }
       function veBan() {
         kq.innerHTML = '<div class="ml-dau-kq"><p class="ml-ten-kq">' + (S.mau ? '<span class="ml-chip ml-mau">Lá số mẫu</span> ' : '') + '<b>' + (S.ten ? sach(S.ten) : 'Sinh ' + ngan(S.L.duong)) + '</b> <small>' + tenGio(S.o.h) + ', ' + (S.o.nu ? 'nữ' : 'nam') + '</small></p></div>' + (S.L.sangMai ? '<div class="ghi-chu"><p>Sinh sau 23 giờ nên tính sang ngày ' + ngan(S.L.duong) + '. Muốn giữ ngày cũ thì đổi ở phần cách an sao.</p></div>' : '') +
           '<div class="hang tv-lop"><label class="tich"><input type="checkbox" data-day' + (S.day ? ' checked' : '') + '> Hiện đủ sao</label><span class="tv-nam">Năm xem ' + nut + ' gon" data-n="-1" aria-label="Năm trước">−</button><b>' + S.nam + '</b>' + nut + ' gon" data-n="1" aria-label="Năm sau">+</button></span></div>' +
@@ -96,9 +96,9 @@
       }
       function ve(chiNam) {
         veBan(); $('.tv-doc', o).innerHTML = docLaSo(S); if (chiNam === 1) return;
-        hangNut($('.ml-duoi', o), { so: SO, goiY: S.ten ? S.ten : 'Lá số ' + ngan(S.L.duong).replace(/\//g, '-'), du: function () { return Object.assign({ phai: S.phai, ghi: S.ghi }, S.o); }, ghi: function (x) { S.ghi = x; }, sau: moSo, tep: function () { return 'la-so-tu-vi.png'; }, chu: chuTV, anh: anhTV, giay: giayTV, phep: phep });
+        hangNut($('.ml-duoi', o), { so: SO, goiY: S.ten ? S.ten : 'Lá số ' + ngan(S.L.duong).replace(/\//g, '-'), du: function () { return Object.assign({ phai: S.phai, ghi: S.ghi }, S.o); }, ghi: function (x) { S.ghi = x; }, sau: moSo, tep: function () { return 'la-so-tu-vi.png'; }, link: { loi: 'Link mở lại đúng lá số này. Link có ghi ngày giờ sinh, giới tính và cách an sao. Tên thì không ghi.', duoi: function () { return XN.lk.vietTuVi(S.o, S.phai); } }, chu: chuTV, anh: anhTV, giay: giayTV, phep: phep });
       }
-      bao.push(ve); moSo(); dien(); if (cu_.length) { doi(cu_[0].du, cu_[0].ten); dien(); khai.open = false; } else { f.nd.value = f.nm.value = ''; f.ny.value = XN.cc.NAM_SINH; ve(); }
+      bao.push(ve); moSo(); dien(); if (goc) { doi(goc); dien(); khai.open = false; } else if (cu_.length) { doi(cu_[0].du, cu_[0].ten); dien(); khai.open = false; } else { f.nd.value = f.nm.value = ''; f.ny.value = XN.cc.NAM_SINH; ve(); }
     }
     function docLaSo(S) {
       var L = S.L, m = L.cung[L.menh], t = L.cung[L.than], c = T.cachCuc(L), ten = function (x) { return x.chinh.map(function (s) { return s.ten + (s.sang ? ' (' + T.TEN_SANG[s.sang] + ')' : ''); }).join(', ') || 'không có chính tinh'; };

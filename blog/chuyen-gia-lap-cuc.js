@@ -107,7 +107,7 @@
     function moSo() { SO.ve($('.ml-so-luu', g), function (m) { ten = m.ten; var u = m.du; S = Object.assign(moi(), u); delete S.tenAnh; delete S.ghi; ghi = u.ghi || ''; if (u.tenAnh && u.tenAnh !== tenAnh) { anh = null; tenAnh = ''; bao.textContent = 'Đã mở số liệu của “' + ten + '”. Sổ không giữ ảnh, bạn mở lại tệp ' + u.tenAnh + ' thì tâm và góc nhà về đúng chỗ.'; tenAnh = ''; choAnh = u.tenAnh; } dien(); capNhat(); veNut(); g.scrollIntoView({ block: 'start' }); }, 'Bản vẽ đã lưu'); }
     var choAnh = '';
     function tenGoi() { return ten || 'Nhà hướng ' + SON[S.z.son] + ' ' + S.nam; }
-    function veNut() { hangNut($('.ml-duoi', g), { so: SO, goiY: tenGoi, du: duLieu, ghi: function (v) { ghi = v; }, sau: moSo, tep: function () { return 'ban-ve-lap-cuc.png'; }, chu: chuChep, anh: function () { ve(); return Promise.resolve(cv); }, giay: banIn, phep: phep }); }
+    function veNut() { hangNut($('.ml-duoi', g), { so: SO, goiY: tenGoi, du: duLieu, ghi: function (v) { ghi = v; }, sau: moSo, tep: function () { return 'ban-ve-lap-cuc.png'; }, link: { loi: 'Link chỉ mang hướng nhà, năm xây và cách chia cung. Ảnh bản vẽ, tên phòng, năm sinh người ở nằm lại máy này.', duoi: function () { return XN.lk.vietNha(S); } }, chu: chuChep, anh: function () { ve(); return Promise.resolve(cv); }, giay: banIn, phep: phep }); }
 
     /* ---------- Điều khiển ---------- */
     var HD = { tam: 'Chạm vào điểm giữa nhà. Dùng phím mũi tên để nhích từng chút.', da: 'Chạm lần lượt từng góc tường ngoài, đi vòng quanh nhà. Đủ ba góc trở lên thì lấy được trọng tâm.', phong: 'Gõ tên phòng rồi chạm vào chỗ của phòng ấy.', keo: 'Kéo để dời bản vẽ. Phóng to ở phần Khung nhìn.' };
@@ -150,5 +150,6 @@
       i.onerror = function () { URL.revokeObjectURL(u); bao.textContent = 'Máy không mở được tệp này. Bạn chọn ảnh JPG hoặc PNG, bản vẽ PDF thì chụp màn hình lại.'; ip.value = ''; }; i.src = u;
     };
     $('[data-mau]', g).onclick = function () { anh = null; tenAnh = ''; choAnh = ''; ten = ''; ghi = ''; S = moi(); bao.textContent = 'Đang hiện nhà mẫu.'; dien(); capNhat(); veNut(); };
+    var goc = M.theoLink(XN.lk.docNha); if (goc) { Object.assign(S, goc); bao.textContent = 'Đã nhận hướng nhà và năm xây từ link. Nhà đang hiện là nhà mẫu, bạn mở ảnh bản vẽ của mình để đặt tâm.'; }
     tinh(); dien(); capNhat(); moSo(); veNut(); choChu().then(ve);
   };
