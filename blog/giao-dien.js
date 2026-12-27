@@ -24,13 +24,7 @@
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(xong);
     var a = d.createElement('textarea'); a.value = t; d.body.appendChild(a); a.select(); try { d.execCommand('copy'); xong(); } catch (e) {} a.remove();
   }
-  /* Nhận định chung của ngày, theo số việc hợp / phải tránh */
-  function danhGia(n) {
-    var hop = [], ky = [], kh = [], kk = [];
-    Object.keys(XN.VIEC).forEach(function (v) { var c = XN.cham(n, v); if (c.muc === 'nen' || c.muc === 'duoc') { hop.push(XN.VIEC[v].ten); kh.push(v); } else if (c.muc === 'tranh') { ky.push(XN.VIEC[v].ten); kk.push(v); } });
-    return { hop: hop, ky: ky, kh: kh, kk: kk, ten: hop.length >= 5 ? 'Ngày tốt' : hop.length >= 2 ? 'Tốt vừa' : ky.length >= 6 ? 'Nên tránh việc lớn' : 'Bình thường', lop: hop.length >= 5 ? 'tot' : hop.length >= 2 ? 'vua' : ky.length >= 6 ? 'xau' : 'vua' };
-  }
-
+  var danhGia = XN.danhGia;
   /* Số màu in của tranh theo nhận định: 4 tốt, 2 tốt vừa, 1 bình thường, 0 nên tránh */
   function soMau(g) { return g.lop === 'tot' ? 4 : g.lop === 'xau' ? 0 : g.hop.length >= 2 ? 2 : 1; }
   var NOI = {
@@ -155,7 +149,7 @@
         ['ngay-ky', 'Ngày kỵ', n.ky.length ? n.ky.map(function (k) { return '<b>' + k.ten + '</b>: tránh ' + k.tranh.join(', '); }).join('<br>') : 'Không phạm ngày kỵ nào trong bảng'],
         ['tuoi-xung', 'Tuổi xung', 'Tuổi ' + n.xung + ', nặng nhất là ' + n.tuoiXung.join(', ')], [HANH[n.hanh], 'Ngũ hành', n.napAm + ' (mệnh ' + n.hanh + ')'],
         ['dong-cong', 'Đổng Công', { good: 'Tốt', bad: 'Chưa tốt', mixed: 'Cân nhắc' }[n.dongCong.muc]], ['luc-dieu', 'Lục diệu', n.lucDieu + '. ' + n.lucDieuY]]
-        .map(function (r) { return '<div>' + ic(r[0], 44) + '<dt>' + r[1] + '</dt><dd>' + r[2] + '</dd></div>'; }).join('') + '</dl><p class="mo">Mỗi cách xem có thể cho kết quả khác nhau. Mục "Nên làm" cộng điểm từ trực, sao, hoàng đạo, Đổng Công và ngày kỵ.</p></details>';
+        .map(function (r) { return '<div>' + ic(r[0], 44) + '<dt>' + r[1] + '</dt><dd>' + r[2] + '</dd></div>'; }).join('') + '</dl><p class="mo">Mỗi cách xem có thể cho kết quả khác nhau. Mục "Nên làm" cộng điểm từ trực, sao, hoàng đạo, Đổng Công và ngày tốt tương truyền của Trạng Trình, rồi bỏ việc phạm ngày kỵ.</p></details>';
   }
 
   /* Một ô ngày, dùng cho lịch tháng và dải lịch tuần; thu là chữ thứ in đầu ô (chỉ dải tuần). */

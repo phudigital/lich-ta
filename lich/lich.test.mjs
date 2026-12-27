@@ -26,3 +26,27 @@ test('sao hạn, tam tai, thái tuế 2027', () => {
   const tt = [...Array(12)].map((_, i) => X.saoHan(1984 + i, 2027)); as.deepEqual(tt.filter(t => t.tamTai).map(t => t.chi), ['Mão', 'Mùi', 'Hợi']); as.ok(tt.filter(t => t.tamTai).every(t => t.tamTai === 3));
   as.deepEqual(tt.filter(t => t.thaiTue).map(t => t.chi), ['Tý', 'Sửu', 'Mùi', 'Tuất']);
 });
+const NAM = [...Array(12)].flatMap((_, i) => X.thang(i + 1, 2027)), dem = f => NAM.reduce((o, n) => { const k = f(n); o[k] = (o[k] || 0) + 1; return o; }, {});
+test('Trạng Trình: tên can chi có thật, ngày khớp được thêm 1 điểm, ngày kỵ vẫn là tránh', () => {
+  const ten = new Set(NAM.map(n => n.canChi.ngay)), so = {}; for (const v in X.TT) { so[v] = X.TT[v].length; for (const t of X.TT[v]) as.ok(ten.has(t), v + ' ' + t); as.equal(new Set(X.TT[v]).size, X.TT[v].length, v); }
+  as.deepEqual(so, { 'khai-truong': 26, 'cuoi-hoi': 11, 'dong-tho': 15, 'nhap-trach': 21, 'xuat-hanh': 26, 'mua-xe': 18, 'ky-hop-dong': 18 });
+  let khop = 0; for (const n of NAM) for (const v in X.VIEC) { const c = X.cham(n, v), co = !!X.TT[v] && X.TT[v].includes(n.canChi.ngay); as.equal(c.cong.some(t => /Trạng Trình/.test(t)), co); if (co && c.tranh.length) { khop++; as.equal(c.muc, 'tranh'); } } as.ok(khop > 0);
+});
+test('Trạng Trình: hai điều kỵ thêm', () => {
+  for (const n of NAM) {
+    if (['Quý Mùi', 'Ất Mùi', 'Mậu Ngọ'].includes(n.canChi.ngay)) as.equal(X.cham(n, 'dong-tho').muc, 'tranh');
+    if ((n.al.m === 1 && [7, 21].includes(n.al.d)) || (n.al.m === 8 && [4, 5, 18, 19].includes(n.al.d))) { as.ok(X.cham(n, 'ky-hop-dong').tranh.some(t => /Trường Đoản Tinh/.test(t))); as.ok(!X.cham(n, 'mua-xe').tranh.some(t => /Trường Đoản Tinh/.test(t))); }
+  }
+});
+test('năm 2027: số ngày mỗi mức', () => {
+  as.deepEqual(dem(n => X.danhGia(n).ten), { 'Ngày tốt': 79, 'Tốt vừa': 47, 'Bình thường': 58, 'Nên tránh việc lớn': 181 });
+  as.deepEqual(Object.keys(X.VIEC).map(v => NAM.filter(n => X.cham(n, v).muc === 'nen').length), [26, 21, 23, 36, 27, 33, 24, 33]);
+});
+test('ngày hợp tuổi: bảng xếp, xung tuổi luôn tránh, xấu nhất là ngày tránh lại khắc người', () => {
+  const BANG = { sinh: ['Rất hợp', 'Hợp', 'Dùng được', 'Tránh'], cung: ['Rất hợp', 'Hợp', 'Dùng được', 'Tránh'], nguoiKhac: ['Hợp', 'Dùng được', 'Dùng được', 'Tránh'], nguoiSinh: ['Dùng được', 'Dùng được', 'Không hợp', 'Tránh'], khac: ['Cân nhắc', 'Không hợp', 'Không hợp', 'Xấu nhất'] };
+  const QH = { 'Hỏa': 'sinh', 'Thổ': 'cung', 'Thủy': 'nguoiKhac', 'Kim': 'nguoiSinh', 'Mộc': 'khac' }, M = ['Ngày tốt', 'Tốt vừa', 'Bình thường', 'Nên tránh việc lớn']; // 1990 mệnh Thổ, tuổi Ngọ
+  for (const n of NAM) { const h = X.hopNguoi(n, 1990); as.equal(h.qh, QH[n.hanh]); as.equal(h.xung, n.canChi.ngay.endsWith('Tý')); as.equal(h.muc, h.xung ? (h.qh === 'khac' && h.dg.lop === 'xau' ? 'Xấu nhất' : 'Tránh') : BANG[h.qh][M.indexOf(h.dg.ten)]); }
+  const l = NAM.map(n => X.hopNguoi(n, 1990)), nhat = l.filter(h => h.muc === 'Rất hợp'); as.ok(nhat.length > 0); as.ok(Math.max(...nhat.map(h => h.bac)) < Math.min(...l.filter(h => h.muc === 'Hợp').map(h => h.bac)));
+  as.ok(Math.max(...nhat.filter(h => h.qh === 'sinh').map(h => h.bac)) < Math.min(...nhat.filter(h => h.qh === 'cung').map(h => h.bac)));
+  for (let y = 1930; y <= 2030; y++) as.ok(X.hopNguoi(NAM[0], y).muc);
+});

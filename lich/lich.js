@@ -170,6 +170,19 @@ var XN = (function (DL) {
     'ky-hop-dong': { ten: 'Ký hợp đồng, giao dịch', tot: ['Mãn', 'Định', 'Thành', 'Khai'], tranh: ['Trừ', 'Phá', 'Nguy', 'Bế'], ky: LON.concat('Vãng Vong') },
     'cat-toc': { ten: 'Cắt tóc', tot: ['Trừ', 'Định', 'Thành', 'Khai'], tranh: ['Phá', 'Bế'], ky: ['Nguyệt kỵ', 'Tam nương'], can: { 3: 'ngày Đinh kỵ cắt tóc' } }
   };
+  /* Ngày theo việc tương truyền của Trạng Trình Nguyễn Bỉnh Khiêm (docs/NGAY-HOP-TUOI.md). Trúng ngày thì thêm 1 điểm. Mua xe và ký hợp đồng chung một danh sách. */
+  var TT = {
+    'khai-truong': 'Giáp Tý, Ất Sửu, Bính Dần, Kỷ Tỵ, Canh Ngọ, Tân Mùi, Giáp Tuất, Ất Hợi, Bính Tý, Đinh Sửu, Nhâm Ngọ, Quý Mùi, Giáp Thân, Canh Dần, Tân Mão, Ất Mùi, Kỷ Hợi, Canh Tý, Quý Mão, Bính Ngọ, Nhâm Tý, Giáp Dần, Ất Mão, Kỷ Mùi, Canh Thân, Tân Dậu'.split(', '),
+    'cuoi-hoi': 'Bính Dần, Đinh Mão, Bính Tý, Mậu Dần, Kỷ Mão, Bính Tuất, Mậu Tý, Canh Dần, Nhâm Dần, Quý Mão, Ất Tỵ'.split(', '),
+    'dong-tho': 'Giáp Tý, Quý Dậu, Mậu Dần, Kỷ Mão, Canh Thìn, Tân Tỵ, Giáp Thân, Bính Tuất, Giáp Ngọ, Bính Thân, Mậu Tuất, Kỷ Hợi, Canh Tý, Giáp Thìn, Quý Sửu'.split(', '),
+    'nhap-trach': 'Giáp Tý, Ất Sửu, Bính Dần, Mậu Thìn, Canh Ngọ, Đinh Sửu, Mậu Dần, Ất Dậu, Canh Dần, Nhâm Thìn, Quý Tỵ, Ất Mùi, Nhâm Dần, Quý Mão, Giáp Thìn, Bính Ngọ, Tân Hợi, Quý Sửu, Bính Thìn, Đinh Tỵ, Nhâm Tuất'.split(', '),
+    'xuat-hanh': 'Giáp Tý, Ất Sửu, Bính Dần, Đinh Mão, Canh Ngọ, Tân Mùi, Giáp Tuất, Ất Hợi, Đinh Sửu, Kỷ Mão, Giáp Thân, Bính Tuất, Canh Dần, Tân Mão, Giáp Ngọ, Canh Tý, Tân Sửu, Nhâm Dần, Quý Mão, Bính Ngọ, Đinh Mùi, Kỷ Dậu, Quý Sửu, Giáp Dần, Ất Mão, Canh Thân'.split(', '),
+    'mua-xe': 'Tân Mùi, Bính Tý, Đinh Sửu, Nhâm Ngọ, Quý Mùi, Giáp Thân, Tân Mão, Nhâm Thìn, Ất Mùi, Canh Tý, Quý Mão, Đinh Mùi, Mậu Thân, Nhâm Tý, Giáp Dần, Ất Mão, Kỷ Mùi, Tân Dậu'.split(', ')
+  };
+  TT['ky-hop-dong'] = TT['mua-xe'];
+  var TT_THO = ['Quý Mùi', 'Ất Mùi', 'Mậu Ngọ'];
+  /* Trường Đoản Tinh: tháng âm → ngày âm, kỵ lập khế ước */
+  var TT_TINH = { 1: [7, 21], 2: [4, 19], 3: [1, 16], 4: [9, 25], 5: [15, 25], 6: [10, 20], 7: [8, 22], 8: [4, 5, 18, 19], 9: [3, 4, 16, 17], 10: [1, 14], 11: [12, 22], 12: [9, 25] };
   /* namSinh: năm sinh âm lịch (không bắt buộc) để loại ngày xung tuổi. */
   function cham(n, viec, namSinh) {
     var v = VIEC[viec], tru = [], cong = [], tr = [], diem = 0;
@@ -177,12 +190,21 @@ var XN = (function (DL) {
     if (v.tranh.indexOf(n.truc) >= 0) tr.push('trực ' + n.truc + ' nên tránh');
     if (v.can && v.can[n.can]) tr.push(v.can[n.can]);
     if (v.chi && v.chi[n.chi]) tr.push(v.chi[n.chi]);
+    if (viec === 'dong-tho' && TT_THO.indexOf(n.canChi.ngay) >= 0) tr.push('ngày ' + n.canChi.ngay + ' kỵ động thổ');
+    if (viec === 'ky-hop-dong' && TT_TINH[n.al.m].indexOf(n.al.d) >= 0) tr.push('phạm Trường Đoản Tinh');
     if (namSinh && mod(namSinh + 8 + 6, 12) === n.chi) tr.push('ngày ' + CHI[n.chi] + ' xung tuổi ' + CHI[mod(namSinh + 8, 12)]);
     if (v.tot.indexOf(n.truc) >= 0) { diem += 2; cong.push('trực ' + n.truc + ' hợp việc'); }
     if (n.hoangDao) { diem += 1; cong.push('hoàng đạo ' + n.than); }
     if (n.dongCong.muc === 'good') { diem += 2; cong.push('Đổng Công tốt'); } else if (n.dongCong.muc === 'bad') { diem -= 2; tru.push('Đổng Công chưa tốt'); }
     if (n.saoLoai === 'good') { diem += 1; cong.push('sao ' + n.sao + ' tốt'); } else if (n.saoLoai === 'bad') { diem -= 1; tru.push('sao ' + n.sao + ' xấu'); }
+    if (TT[viec] && TT[viec].indexOf(n.canChi.ngay) >= 0) { diem += 1; cong.push('ngày tốt theo Trạng Trình'); }
     return { diem: diem, muc: tr.length ? 'tranh' : diem >= 4 ? 'nen' : diem >= 1 ? 'duoc' : 'thuong', tranh: tr, cong: cong, tru: tru };
+  }
+  /* Nhận định chung của ngày, theo số việc hợp / phải tránh */
+  function danhGia(n) {
+    var hop = [], ky = [], kh = [], kk = [];
+    Object.keys(VIEC).forEach(function (v) { var c = cham(n, v); if (c.muc === 'nen' || c.muc === 'duoc') { hop.push(VIEC[v].ten); kh.push(v); } else if (c.muc === 'tranh') { ky.push(VIEC[v].ten); kk.push(v); } });
+    return { hop: hop, ky: ky, kh: kh, kk: kk, ten: hop.length >= 5 ? 'Ngày tốt' : hop.length >= 2 ? 'Tốt vừa' : ky.length >= 6 ? 'Nên tránh việc lớn' : 'Bình thường', lop: hop.length >= 5 ? 'tot' : hop.length >= 2 ? 'vua' : ky.length >= 6 ? 'xau' : 'vua' };
   }
 
   /* ---------- Theo tuổi ---------- */
@@ -198,6 +220,16 @@ var XN = (function (DL) {
   }
   var HOP6 = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2], HAI = [7, 6, 5, 4, 3, 2, 1, 0, 11, 10, 9, 8], PHA = [9, 4, 11, 6, 1, 8, 3, 10, 5, 0, 7, 2];
   var SINH = { 'Mộc': 'Hỏa', 'Hỏa': 'Thổ', 'Thổ': 'Kim', 'Kim': 'Thủy', 'Thủy': 'Mộc' }, KHAC = { 'Mộc': 'Thổ', 'Thổ': 'Thủy', 'Thủy': 'Hỏa', 'Hỏa': 'Kim', 'Kim': 'Mộc' };
+  /* Ngày có hợp người không: ngũ hành của ngày so với mệnh người, ghép với nhận định chung. bac càng nhỏ càng hợp. */
+  var QH = ['sinh', 'cung', 'nguoiKhac', 'nguoiSinh', 'khac'];
+  var MUC_NGUOI = ['Rất hợp', 'Hợp', 'Dùng được', 'Cân nhắc', 'Không hợp', 'Tránh', 'Xấu nhất'];
+  var BANG_NGUOI = { sinh: [0, 1, 2, 5], cung: [0, 1, 2, 5], nguoiKhac: [1, 2, 2, 5], nguoiSinh: [2, 2, 4, 5], khac: [3, 4, 4, 6] };
+  function hopNguoi(n, namSinh) {
+    var me = menhNam(namSinh).hanh, h = n.hanh, qh = SINH[h] === me ? 'sinh' : h === me ? 'cung' : KHAC[me] === h ? 'nguoiKhac' : SINH[me] === h ? 'nguoiSinh' : 'khac';
+    var dg = danhGia(n), xung = mod(namSinh + 14, 12) === n.chi, cot = dg.lop === 'tot' ? 0 : dg.lop === 'xau' ? 3 : dg.hop.length >= 2 ? 1 : 2, m = BANG_NGUOI[qh][cot];
+    if (xung && m < 5) m = 5;
+    return { muc: MUC_NGUOI[m], m: m, bac: m * 10 + QH.indexOf(qh), qh: qh, hanh: h, menh: me, xung: xung, dg: dg };
+  }
   /* Chấm tuổi xông đất: so khách với gia chủ và với năm mới. */
   function xongDat(khach, chu, nam) {
     var d = 0, l = [], kc = mod(khach + 8, 12), kh = menhNam(khach).hanh;
@@ -212,6 +244,6 @@ var XN = (function (DL) {
   }
 
   return { kinhDo: kinhDo, CAN: CAN, CHI: CHI, THU: THU, VIEC: VIEC, jd: jd, tuJd: tuJd, hopLe: hopLe, sangAm: sangAm, sangDuong: sangDuong, thangNhuan: thangNhuan, canChiNam: canChiNam, menhNam: menhNam,
-    ngay: ngay, thang: thang, homNay: homNay, cham: cham, saoHan: saoHan, xongDat: xongDat };
+    ngay: ngay, thang: thang, homNay: homNay, cham: cham, danhGia: danhGia, hopNguoi: hopNguoi, TT: TT, saoHan: saoHan, xongDat: xongDat };
 })(/*DU_LIEU*/);
 if (typeof module !== 'undefined') module.exports = XN;
