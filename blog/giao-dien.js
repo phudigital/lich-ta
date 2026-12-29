@@ -20,7 +20,7 @@
   function noi(k) { return k === 0 ? 'Hôm nay' : k === 1 ? 'Ngày mai' : k === -1 ? 'Hôm qua' : k > 0 ? 'Còn ' + k + ' ngày' : 'Đã qua ' + -k + ' ngày'; }
   function hoa(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function chep(b, t) {
-    var cu = b.textContent; function xong() { b.textContent = 'Đã chép'; setTimeout(function () { b.textContent = cu; }, 1600); }
+    var cu = b.innerHTML; function xong() { if (b.textContent === 'Đã chép') return; b.textContent = 'Đã chép'; setTimeout(function () { b.innerHTML = cu; }, 1600); }
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(xong);
     var a = d.createElement('textarea'); a.value = t; d.body.appendChild(a); a.select(); try { d.execCommand('copy'); xong(); } catch (e) {} a.remove();
   }
@@ -482,6 +482,7 @@
     $$('[data-tu]').forEach(function (e) { if (e.dataset.tu <= H.y + '-' + ('0' + H.m).slice(-2) + '-' + ('0' + H.d).slice(-2)) e.hidden = false; }); // ô trên kệ hiện từ ngày trang đã lên
     $$('.khan').forEach(khan); loiCu(); quanhLang(); napCu(d); try { chanTrang(); } catch (e) { if (window.console) console.error('chan-trang', e); } try { trangChu(); } catch (e) { if (window.console) console.error('trang-chu', e); }
     try { manHinh(); } catch (e) { if (window.console) console.error('man-hinh', e); }
+    try { docBai(); } catch (e) { if (window.console) console.error('doc-bai', e); }
     $$('[data-nay]').forEach(function (e) { var n = XN.ngay(H.d, H.m, H.y); e.innerHTML = '<b>' + n.thu + ' ' + n.d + '/' + n.m + '</b>, âm lịch ' + n.al.d + '/' + n.al.m + ', ngày ' + n.canChi.ngay; });
     var mn = $('.nut-menu'), nv = $('.dieu-huong'); if (mn && nv) mn.onclick = function () { var m = nv.classList.toggle('mo'); mn.setAttribute('aria-expanded', m); };
     $$('.nut-chep-lk').forEach(function (b) { b.onclick = function () { chep(b, b.dataset.url || location.href); }; });

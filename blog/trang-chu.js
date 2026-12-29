@@ -44,12 +44,93 @@
       if (e) { ve(); if (window.ResizeObserver) new ResizeObserver(ve).observe(e); if (window.MutationObserver) { var mo = new MutationObserver(ve); mo.observe(e.parentNode, { attributes: true, attributeFilter: ['class'] }); mo.observe(e, { childList: true }); } if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { cu = ''; ve(); }); }
     }
 
+    /* ---- Đọc danh sách chuyện từ feed: trang chủ, Chuyện làng, trang danh mục và trang tìm dùng chung ---- */
+    var CHO = [['Văn khấn', 'khan', 'Đình làng', 'dinh-lang'], ['Tết 2027', 'tet', 'Cổng làng', 'cong-lang'], ['Xem ngày', 'viec', 'Gốc đa', 'cay-da'], ['Lễ tết', 'le', 'Đồng làng', 'khom-lua'], ['Kiến thức lịch', 'hoc', 'Lớp học', 'nha-tranh'], ['Nếp nhà', 'nep', 'Nhà ba gian', 'nha-ngoi'], ['Món xưa', 'mon', 'Chợ quê', 'goi-banh'], ['Áo xưa', 'ao', 'Sân phơi lụa', 'vai-phoi'], ['Nghề xưa', 'nghe', 'Xóm thợ', 'lo-gom'], ['Trò chơi và hội làng', 'hoi', 'Sân hội', 'trong-hoi'], ['Chữ nghĩa', 'chu', 'Bàn sách', 'but-nghien'], ['Đất và người', 'dat', 'Bến nước', 'thuyen-nan']];
+    function choCua(b) { for (var i = 0; i < CHO.length; i++) if (b.nhan.indexOf(CHO[i][0]) >= 0) return CHO[i]; return null; }
+    function khiNao(s) { var x = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); if (!x) return ''; x = { d: +x[3], m: +x[2], y: +x[1] }; var k = -cach(x); return k <= 0 ? 'Hôm nay' : k === 1 ? 'Hôm qua' : k < 30 ? k + ' ngày trước' : ngan(x); }
+
+    /* Feed của Blogger: slug nằm trong ghi chú <!-- xn:slug --> đầu bài, từ đó ra ảnh nhỏ */
+    var thu = null;
+    function lay(nhan, tu, so_, xong, loi, tim) {
+      if (window.FEED_THU) { var tra = function () { var l = thu.filter(function (b) { return (!nhan || b.nhan.indexOf(nhan) >= 0) && (!tim || (b.t + ' ' + b.mo).toLowerCase().indexOf(tim.toLowerCase()) >= 0); }); xong(l.slice(tu, tu + so_), l.length); }; return thu ? tra() : fetch(window.FEED_THU).then(function (r) { return r.json(); }).then(function (j) { thu = j; tra(); }).catch(loi); }
+      fetch('/feeds/posts/summary' + (nhan ? '/-/' + encodeURIComponent(nhan) : '') + '?alt=json&start-index=' + (tu + 1) + '&max-results=' + so_ + (tim ? '&q=' + encodeURIComponent(tim) : '')).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+        var f = j.feed; xong((f.entry || []).map(function (e) {
+          var t = (e.summary || e.content || {}).$t || '', s = /<!--\s*xn:([\w-]+)/.exec(t), u = (e.link || []).filter(function (x) { return x.rel === 'alternate'; })[0];
+          return { t: e.title.$t, u: u ? u.href : '#', mo: t.replace(/<!--[^]*?-->/g, '').replace(/<[^>]+>/g, '').trim(), nhan: (e.category || []).map(function (c) { return c.term; }), slug: s && s[1], ngay: e.published && e.published.$t };
+        }), +f.openSearch$totalResults.$t);
+      }).catch(loi);
+    }
+    function anh(b, to) { return b.slug ? GOC.replace(/web\/[^/]+\/$/, '') + 'anh/bai-viet/' + (to ? '' : 'nho/') + b.slug + '.webp' : b.anh || ''; }
+
     /* ---- Trang danh mục: khung lời, đánh dấu nơi đang xem, tên nơi trên thẻ khi danh sách gồm nhiều danh mục ---- */
     if (d.body.classList.contains('trang-ds')) {
       mayLoi($('.dau-lang .loi'), 'p');
       var day = $('.day-muc>div'), day_ = /[?&]q=/.test(location.search) ? '' : decodeURIComponent(location.pathname).replace(/\+/g, ' '), o_ = day && $$('a', day).filter(function (x) { return decodeURIComponent(x.pathname) === day_; })[0];
       if (o_) { o_.setAttribute('aria-current', 'page'); day.scrollLeft = o_.offsetLeft - (day.clientWidth - o_.offsetWidth) / 2; }
-      if (!o_ || o_ === day.firstElementChild) $$('.ds-bai article').forEach(function (x) { var n = $('.nhan-bai', x), t = n && n.textContent.split('|')[0], s = d.createElement('small'); if (t) { s.textContent = t; x.appendChild(s); } });
+      danhSach(o_, o_ && o_ === day.firstElementChild);
+    }
+
+    /* ---- Danh sách chuyện. Blogger chỉ in ra vài bài một trang nên phần còn lại lấy từ feed; không có JS hoặc feed hỏng thì danh sách gốc vẫn còn.
+       Lưới 4 cột luôn kín hàng: có thẻ lớn 2×2 (b-lon), biển tên nơi giãn 2–4 ô (b-2…b-4), ô mời sang nơi khác ở cuối. ---- */
+    function danhSach(o_, tatCa) {
+      var goc = $('.ds-bai'), m = goc ? goc.closest('.muc') : $('.trang-ds .muc'), pt = $('.phan-trang', m), tim = (/[?&]q=([^&]*)/.exec(location.search) || [])[1], nhan = tim || tatCa ? '' : o_ ? $('span', o_).textContent : decodeURIComponent((/\/label\/([^/?]+)/.exec(location.pathname) || [])[1] || '');
+      if (tim) try { tim = decodeURIComponent(tim.replace(/\+/g, ' ')); } catch (e) {}
+      function the(b, to, khongNhan) {
+        var a = anh(b, to), c = choCua(b);
+        return '<article' + (a ? ' class="co-anh"' : '') + '>' + (a ? '<img class="anh-nho" alt="" loading="lazy" decoding="async" width="480" height="270" src="' + an(a) + '">' : '') + '<h3><a href="' + an(b.u) + '">' + an(b.t) + '</a></h3><p>' + an(b.mo.slice(0, 170)) + '</p>' + (c && !khongNhan ? '<small>' + c[0] + '</small>' : '') + '</article>';
+      }
+      function hong(o) { $$('.anh-nho', o).forEach(function (i) { i.onerror = function () { var a = i.parentNode; i.remove(); a.classList.remove('co-anh'); }; }); }
+      /* Danh sách chính: từ năm chuyện thì chuyện đầu là thẻ lớn 2×2; hàng cuối còn hở thì đặt một ô mời sang nơi kế bên */
+      function xepGoc(het) {
+        var ds = $$('article', goc), n = ds.length, lon = n > 4, ho = (4 - (lon ? n - 1 : n) % 4) % 4, cu = $('.cl-noi', goc), i; if (cu) cu.remove(); if (!n) return;
+        ds[0].classList.toggle('b-don', !lon); if (!het || !ho) return;
+        CHO.forEach(function (c, k) { if (c[0] === nhan) i = k + 1; }); goc.insertAdjacentHTML('beforeend', bien(CHO[(i || 0) % CHO.length], 'Mời sang')); $('.cl-noi', goc).classList.add('b-' + ho);
+      }
+      function bien(c, nut) {
+        var lk = $$('.nha-dinh a').filter(function (a) { return a.textContent.trim() === c[0]; })[0], u = lk ? lk.getAttribute('href') : '/search/label/' + encodeURIComponent(c[0]), ta = lk ? lk.dataset.ta.replace(/^[^:]*:\s*/, '') : '';
+        return '<div class="cl-noi cl-' + c[1] + '"><img alt="" loading="lazy" width="200" height="150" src="' + GOC + 'tranh/canh/' + c[3] + '.svg"><h2><a href="' + an(u) + '">' + c[0] + '</a></h2><p><b>' + c[2] + '</b> ' + an(ta.charAt(0).toUpperCase() + ta.slice(1)) + '</p><span class="cl-het">' + nut + '</span></div>';
+      }
+      function tenNhan(x) { var n = $('.nhan-bai', x), t = n && n.textContent.split('|')[0], s = d.createElement('small'); if (t && !$('small', x)) { s.textContent = t; x.appendChild(s); } }
+      function them(ds, het) {
+        var cu = $$('h3 a', goc).map(function (a) { return a.href.replace(/^https?:/, ''); }), o = d.createElement('div'); o.innerHTML = ds.map(function (b, i) { return the(b, !cu.length && !i, nhan); }).join(''); hong(o);
+        $$('article', o).forEach(function (x) { if (cu.indexOf($('h3 a', x).href.replace(/^https?:/, '')) < 0) goc.appendChild(x); }); xepGoc(het);
+      }
+      function khoi(lop, dau) { var s = d.createElement('section'); s.className = 'cl-muc ' + lop; s.innerHTML = dau + '<div class="ds-bai"></div>'; m.appendChild(s); return $('.ds-bai', s); }
+
+      if (goc) { if (!nhan) $$('article', goc).forEach(tenNhan); xepGoc(); }
+      if (/[?&](updated-max|start)=/.test(location.search)) return;
+
+      if (tatCa) {
+        if (!goc) return;
+        lay('', 0, 5, function (ds) { them(ds); $$('article', goc).slice(5).forEach(function (x) { x.remove(); }); xepGoc(1); if (pt) pt.remove(); }, function () {});
+        CHO.forEach(function (c) {
+          var o = khoi('cl-' + c[1], ''), s = o.parentNode; s.setAttribute('aria-label', c[0]); o.setAttribute('aria-busy', 'true');
+          o.innerHTML = bien(c, 'Vào xem');
+          motLan(s, function () {
+            lay(c[0], 0, 7, function (ds, t) {
+              o.removeAttribute('aria-busy'); if (!ds.length) return s.remove(); if (ds.length === 5) ds.pop(); var n = ds.length; /* biển + chuyện luôn đủ hàng bốn ô */
+              $('.cl-het', o).textContent = t > 1 ? 'Xem cả ' + t + ' chuyện' : 'Vào xem'; if (t > 4) s.classList.add('cl-nhieu');
+              o.insertAdjacentHTML('beforeend', ds.map(function (b) { return the(b, 0, 1); }).join('')); hong(o); if (n === 4) $('article', o).classList.add('b-lon'); else if (n !== 3 && n !== 7) $('.cl-noi', o).classList.add('b-' + (n < 3 ? 4 - n : 2));
+            }, function () { o.removeAttribute('aria-busy'); $('.cl-noi', o).classList.add('b-4'); });
+          });
+        });
+        return;
+      }
+
+      /* Một danh mục hoặc một lượt tìm: 13 chuyện đầu, bấm Kể tiếp thêm 12. Ít chuyện thì mời sang nơi khác cho trang khỏi trống */
+      function noiKhac(it_) {
+        lay('', 0, 30, function (ds) {
+          var co = goc ? $$('h3 a', goc).map(function (a) { return a.href; }) : [], l = d.createElement('a'); ds = ds.filter(function (b) { l.href = b.u; return co.indexOf(l.href) < 0 && (!nhan || b.nhan.indexOf(nhan) < 0); }).slice(0, it_); if (!ds.length) return;
+          var o = khoi('cl-khac', '<div class="cl-dau"><h2>Chuyện mới ở nơi khác</h2><a class="nut" href="' + an($('.day-muc a').getAttribute('href')) + '">Tất cả chuyện làng</a></div>'); o.innerHTML = ds.map(function (b) { return the(b); }).join(''); hong(o); if (ds.length < 5) $('article', o).classList.add('b-don');
+        }, function () {});
+      }
+      if (!goc) return noiKhac(9);
+      var da = 0, cuoi = d.createElement('div'), nutTiep; cuoi.className = 'cl-tiep'; cuoi.innerHTML = '<button class="nut chinh" type="button">Kể tiếp</button>'; nutTiep = $('button', cuoi); nutTiep.onclick = function () { goi(12); };
+      function goi(so_) {
+        nutTiep.disabled = true;
+        lay(nhan, da, so_, function (ds, t) { var lan1 = !da; nutTiep.disabled = false; if (!ds.length) return lan1 ? noiKhac(9) : cuoi.remove(); da += ds.length; them(ds, da >= t); if (pt) { pt.replaceWith(cuoi); pt = null; } cuoi.hidden = da >= t; if (lan1) noiKhac(t < 9 ? 9 : 5); }, function () { nutTiep.disabled = false; if (da) location.href = '/search' + (nhan ? '/label/' + encodeURIComponent(nhan) : '?q=' + encodeURIComponent(tim || '')); }, tim);
+      }
+      goi(13);
     }
     if (!d.body.classList.contains('trang-chu')) return;
 
@@ -120,22 +201,6 @@
     (function () {
       var goc = $('.ds-bai'); if (!goc) return;
       var m = goc.closest('.muc'), pt = $('.phan-trang', m), BUOC = 6, DAU = 9, loc = '', bai = [], tong = 0, luot = 0, nghe = doc('xn-da-nghe');
-      var CHO = [['Văn khấn', 'khan', 'Đình làng', 'dinh-lang'], ['Tết 2027', 'tet', 'Cổng làng', 'cong-lang'], ['Xem ngày', 'viec', 'Gốc đa', 'cay-da'], ['Lễ tết', 'le', 'Đồng làng', 'khom-lua'], ['Kiến thức lịch', 'hoc', 'Lớp học', 'nha-tranh'], ['Nếp nhà', 'nep', 'Nhà ba gian', 'nha-ngoi'], ['Món xưa', 'mon', 'Chợ quê', 'goi-banh'], ['Áo xưa', 'ao', 'Sân phơi lụa', 'vai-phoi'], ['Nghề xưa', 'nghe', 'Xóm thợ', 'lo-gom'], ['Trò chơi và hội làng', 'hoi', 'Sân hội', 'trong-hoi'], ['Chữ nghĩa', 'chu', 'Bàn sách', 'but-nghien'], ['Đất và người', 'dat', 'Bến nước', 'thuyen-nan']];
-      function choCua(b) { for (var i = 0; i < CHO.length; i++) if (b.nhan.indexOf(CHO[i][0]) >= 0) return CHO[i]; return null; }
-      function khiNao(s) { var x = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); if (!x) return ''; x = { d: +x[3], m: +x[2], y: +x[1] }; var k = -cach(x); return k <= 0 ? 'Hôm nay' : k === 1 ? 'Hôm qua' : k < 30 ? k + ' ngày trước' : ngan(x); }
-
-      /* Feed của Blogger: slug nằm trong ghi chú <!-- xn:slug --> đầu bài, từ đó ra ảnh nhỏ */
-      var thu = null;
-      function lay(nhan, tu, so_, xong, loi) {
-        if (window.FEED_THU) { var tra = function () { var l = thu.filter(function (b) { return !nhan || b.nhan.indexOf(nhan) >= 0; }); xong(l.slice(tu, tu + so_), l.length); }; return thu ? tra() : fetch(window.FEED_THU).then(function (r) { return r.json(); }).then(function (j) { thu = j; tra(); }).catch(loi); }
-        fetch('/feeds/posts/summary' + (nhan ? '/-/' + encodeURIComponent(nhan) : '') + '?alt=json&start-index=' + (tu + 1) + '&max-results=' + so_).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
-          var f = j.feed; xong((f.entry || []).map(function (e) {
-            var t = (e.summary || e.content || {}).$t || '', s = /<!--\s*xn:([\w-]+)/.exec(t), u = (e.link || []).filter(function (x) { return x.rel === 'alternate'; })[0];
-            return { t: e.title.$t, u: u ? u.href : '#', mo: t.replace(/<!--[^]*?-->/g, '').replace(/<[^>]+>/g, '').trim(), nhan: (e.category || []).map(function (c) { return c.term; }), slug: s && s[1], ngay: e.published && e.published.$t };
-          }), +f.openSearch$totalResults.$t);
-        }).catch(loi);
-      }
-      function anh(b, to) { return b.slug ? GOC.replace(/web\/[^/]+\/$/, '') + 'anh/bai-viet/' + (to ? '' : 'nho/') + b.slug + '.webp' : b.anh || ''; }
       function the(b, i, j) {
         var c = choCua(b), dau = i === 0, a = anh(b, dau), k = khiNao(b.ngay), p = b.u.replace(/^https?:\/\/[^/]+/, ''), roi = nghe.indexOf(p) >= 0;
         return '<article class="truyen' + (dau ? ' dang-ke' : '') + (roi ? ' nghe-roi' : '') + ' moi-in" style="--j:' + j + '">' + (dau ? '' : '<div class="tr-to">') +

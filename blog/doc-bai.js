@@ -1,0 +1,178 @@
+  /* ===== Đọc bài: mục lục, cột bên theo bài, nút nhanh tới các kênh, hộp mời theo dõi giữa bài (nguon/doc-bai.css) =====
+     Ghép vào giao-dien.js ở dấu CONG_CU_THEM. Nội dung bài trên Blogger không phải sửa; không có đoạn này thì bài vẫn đọc bình thường. */
+  function docBai() {
+    var B = d.body.classList, laBai = B.contains('trang-bai'), laTrang = B.contains('trang-tinh'), than = $('#than-bai'), cot = $('.co-cot'), ben = $('.cot-ben'), slug = location.pathname.replace(/.*\/|\.html$/g, '');
+    var KENH = {
+      yt: ['YouTube', 'youtube', 'https://www.youtube.com/@LichXua?sub_confirmation=1', 'Đăng ký kênh'],
+      fb: ['Facebook', 'facebook', 'https://www.facebook.com/LichXua/', 'Theo dõi trang'],
+      tt: ['TikTok', 'tiktok', 'https://www.tiktok.com/@lichxua', 'Theo dõi'],
+      bot: ['Bot tra lịch', 'bot', 'https://t.me/lichxua_bot', 'Mở bot'],
+      tg: ['Kênh Telegram', 'telegram', 'https://t.me/lichxua', 'Vào kênh'],
+      ig: ['Instagram', 'instagram', 'https://www.instagram.com/lichxua/', 'Theo dõi'],
+      th: ['Threads', 'threads', 'https://www.threads.com/@lichxua', 'Theo dõi'],
+      gg: ['Đánh giá Google', 'danh-gia', 'https://g.page/r/CY6WSSNwnFKdEBI/review', 'Viết đánh giá']
+    };
+    var THU = ['yt', 'fb', 'tt', 'bot', 'tg', 'ig', 'th', 'gg'];
+    function hinh(t, c) { return '<img alt="" src="' + GOC + 'tranh/kenh/' + t + '.svg" width="' + c + '" height="' + c + '" loading="lazy" decoding="async">'; }
+    function lk(k, lop, trong_, cho) { return '<a class="' + lop + '" href="' + KENH[k][2] + '" target="_blank" rel="' + (k === 'gg' ? '' : 'me ') + 'noopener"' + (/moi-nut/.test(lop) ? ' aria-label="' + KENH[k][3] + ', ' + KENH[k][0] + '"' : '') + ' data-kenh="' + k + '" data-cho="' + cho + '">' + trong_ + '</a>'; }
+    /* Kênh đã bấm thì lần sau nhường chỗ cho kênh khác (chỉ nhớ trên máy người đọc) */
+    var da = []; try { da = JSON.parse(localStorage.getItem('xn-theo')) || []; } catch (e) {}
+    d.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[data-kenh]'); if (!a) return;
+      if (da.indexOf(a.dataset.kenh) < 0) { da.push(a.dataset.kenh); try { localStorage.setItem('xn-theo', JSON.stringify(da)); } catch (x) {} }
+      if (window.gtag) gtag('event', a.dataset.kenh === 'gg' ? 'danh_gia' : 'theo_doi', { kenh: KENH[a.dataset.kenh][0], cho: a.dataset.cho });
+    });
+
+    /* ---- Các mục trong bài ---- */
+    var muc = than ? $$('#than-bai>h2').filter(function (h) { return h.textContent.trim() && h.offsetParent; }) : [];
+    muc.forEach(function (h, i) { if (!h.id) h.id = 'muc-' + (i + 1); });
+    function danhSachMuc() { var o = d.createElement('ol'); muc.forEach(function (h) { var l = d.createElement('li'), a = d.createElement('a'); a.href = '#' + h.id; a.textContent = h.textContent.trim(); l.appendChild(a); o.appendChild(l); }); return o; }
+    var coMuc = muc.length >= 4, dsMuc = [];
+    if (laBai && coMuc && !$('.kb-muc-luc', than)) {
+      var trong_ = d.createElement('nav'); trong_.className = 'kb kb-muc-luc'; trong_.setAttribute('aria-label', 'Mục lục'); trong_.innerHTML = '<p class="kb-ten">Trong bài này</p>'; trong_.appendChild(danhSachMuc()); than.insertBefore(trong_, muc[0]);
+    }
+
+    /* ---- Cột bên: tờ lịch hôm nay, sắp tới, đọc nhiều, quanh làng; dưới cùng là đồ nghề hợp nhóm bài và chuyện kèm tranh, hai khối này đi theo người đọc tới hết bài.
+       Trang giới thiệu, điều khoản…: theme đã gắn lớp khong-cot (theme/khung.xml) nên không có cột. ---- */
+    var DO = {
+      'xem-ngay-tot': ['ngay-tot', 'Xem ngày tốt'], 'ngay-hop-tuoi': ['hop-ngay', 'Ngày hợp tuổi'], 'doi-ngay-am-duong': ['doi-ngay', 'Đổi ngày âm dương'], 'gio-hoang-dao-hom-nay': ['gio-tot', 'Giờ hoàng đạo'], 'lich-thang': ['lich-thang', 'Lịch tháng'],
+      'tra-nam-sinh': ['nam-sinh', 'Tra năm sinh'], 'xem-tuoi-hop-nhau': ['hop-tuoi', 'Tuổi hợp nhau'], 'sao-han-2027': ['sao-han', 'Sao hạn 2027'], 'thuoc-lo-ban': ['thuoc-lo-ban', 'Thước Lỗ Ban'], 'huong-nha-theo-tuoi': ['huong-nha', 'Hướng nhà'],
+      'tinh-ngay-gio': ['ngay-gio', 'Tính ngày giỗ'], 'van-khan': ['van-khan', 'Văn khấn'], 'xin-chu-ong-do': ['xin-chu', 'Xin chữ ông Đồ'], 'dem-nguoc': ['dem-nguoc', 'Đếm ngược'], 'tet-2027': ['dem-tet', 'Tết 2027'], 'xong-dat-2027': ['xong-dat', 'Tuổi xông đất'], 'vong-quay-may-man': ['vong-quay', 'Vòng quay may mắn']
+    };
+    var HOP = {
+      khan: ['van-khan', 'tinh-ngay-gio', 'doi-ngay-am-duong', 'gio-hoang-dao-hom-nay'], tet: ['tet-2027', 'xong-dat-2027', 'xin-chu-ong-do', 'van-khan'], viec: ['xem-ngay-tot', 'ngay-hop-tuoi', 'gio-hoang-dao-hom-nay', 'lich-thang'], le: ['lich-thang', 'doi-ngay-am-duong', 'van-khan', 'dem-nguoc'],
+      hoc: ['tra-nam-sinh', 'doi-ngay-am-duong', 'gio-hoang-dao-hom-nay', 'lich-thang'], nep: ['thuoc-lo-ban', 'huong-nha-theo-tuoi', 'xem-ngay-tot', 'tinh-ngay-gio'], hoi: ['vong-quay-may-man', 'xin-chu-ong-do', 'dem-nguoc', 'lich-thang'], tuoi: ['tra-nam-sinh', 'xem-tuoi-hop-nhau', 'sao-han-2027', 'ngay-hop-tuoi'],
+      chung: ['lich-thang', 'xem-ngay-tot', 'xin-chu-ong-do', 'tra-nam-sinh']
+    };
+    var nhom = laTrang || (cot && cot.querySelector('.nhom-tuoi')) ? (/nhom-(\w+)/.exec((cot && $('.bai', cot) || {}).className) || [])[1] : (window.LANG_DAN || [])[1], khan_ = nhom === 'khan' || !!$('#than-bai .khan');
+    if (nhom === 'hoi' && laTrang) nhom = 'chung';
+    if (/thuoc-lo|huong-nha|huyen-khong|lap-cuc/.test(slug)) nhom = 'nep'; else if (/bat-tu|la-so|menh-ly|gieo-que/.test(slug)) nhom = 'tuoi';
+    var ke = d.createElement('nav'), gon = function () {};
+    if (ben && (laBai || laTrang) && !cot.classList.contains('khong-cot')) {
+      var di = d.createElement('div'), theo = d.createElement('div'); di.className = 'cb-di'; theo.className = 'cb-theo'; di.appendChild(theo);
+      var doNghe = d.createElement('nav'); doNghe.className = 'cb-hop'; doNghe.setAttribute('aria-label', 'Công cụ hợp với bài');
+      doNghe.innerHTML = '<p><b>' + (khan_ ? 'Việc cần tra thêm' : laTrang ? 'Đồ nghề dùng kèm' : 'Đồ nghề hợp chuyện này') + '</b></p><div>' + (HOP[nhom] || HOP.chung).filter(function (t) { return t !== slug; }).slice(0, 4).map(function (t) { return '<a href="/p/' + t + '.html"><img alt="" src="' + GOC + 'tranh/icon/' + DO[t][0] + '.svg" width="44" height="44" loading="lazy">' + DO[t][1] + '</a>'; }).join('') + '</div>';
+      theo.appendChild(doNghe); ke.className = 'cb-ke'; theo.appendChild(ke); ben.appendChild(di);
+      /* Cột không được dài hơn bài: bài ngắn thì cất dần từ cuối (quanh làng, chuyện kèm tranh, đọc nhiều, sắp tới); tờ lịch và đồ nghề luôn còn */
+      gon = function () {
+        var k = [$('.cb-lang', ben), ke, $('.section,.widget.PopularPosts', ben), $('.cb-sap', ben)].filter(Boolean), l; k.forEach(function (x) { x.classList.remove('cat'); });
+        if (innerWidth < 900) return;
+        l = [$('[data-xn="to-nho"]', ben), doNghe].filter(Boolean).concat(k);
+        var cao = $('.bai', cot).offsetHeight, tong = function () { return l.reduce(function (s, x) { return s + (x.offsetHeight ? x.offsetHeight + 32 : 0); }, 0); };
+        k.forEach(function (x) { if (tong() > cao) x.classList.add('cat'); });
+      };
+      gon(); addEventListener('load', gon); var rong_ = innerWidth; addEventListener('resize', function () { if (innerWidth !== rong_) { rong_ = innerWidth; gon(); } });
+    }
+
+    /* ---- Nút nhanh. Kênh: icon trần bám mép phải, trên màn hình hẹp thì nép nửa hình vào lề để không che chữ, chạm hay kéo ngược lên thì ló ra.
+       Mục lục: một dòng ngang ở góc dưới bên trái. ---- */
+    var nut = d.createElement('div'); nut.className = 'nn';
+    nut.innerHTML = '<nav class="nn-ray" aria-label="Các kênh của Lịch Xưa">' + Object.keys(KENH).sort(function (a, b) { return THU.indexOf(a) - THU.indexOf(b); }).map(function (k, i) { return lk(k, 'nn-kenh' + (i > 3 ? ' nn-an' : ''), hinh(KENH[k][1], 36) + '<span>' + KENH[k][0] + '</span>', 'nut-nhanh'); }).join('') +
+      '<button type="button" class="nn-kenh nn-them" aria-expanded="false" aria-label="Thêm kênh">' + hinh('them', 30) + hinh('khep', 30) + '</button></nav>' +
+      (coMuc ? '<button type="button" class="nn-muc" aria-expanded="false" aria-controls="nn-muc">' + hinh('muc-luc', 26) + '<span>Mục lục</span><small></small></button><section class="nn-bang" id="nn-muc" hidden aria-label="Mục lục"><header><b>Mục lục</b><button type="button" class="nn-dong">Đóng</button></header></section>' : '');
+    d.body.appendChild(nut);
+    var ray = $('.nn-ray', nut), them = $('.nn-them', nut), bm = $('#nn-muc', nut), nutMuc = $('.nn-muc', nut), henNep = 0;
+    function moRay(v) { ray.classList.remove('nep'); ray.classList.toggle('mo', v); them.setAttribute('aria-expanded', v); them.setAttribute('aria-label', v ? 'Khép lại' : 'Thêm kênh'); if (!v) lo(2500); }
+    function nep() { if (!ray.classList.contains('mo') && !ray.contains(d.activeElement)) ray.classList.add('nep'); }
+    function lo(ms) { ray.classList.remove('nep'); clearTimeout(henNep); henNep = setTimeout(nep, ms); }
+    lo(3500);
+    /* Đang nép thì lần chạm đầu chỉ gọi thanh icon ra, tránh bấm nhầm lúc lướt */
+    var dangNep = false; ray.addEventListener('pointerdown', function () { dangNep = ray.classList.contains('nep') && innerWidth < 1240; }, true);
+    ray.addEventListener('click', function (e) { if (dangNep) { dangNep = false; e.preventDefault(); e.stopPropagation(); lo(5000); if (d.activeElement) d.activeElement.blur(); } }, true);
+    ray.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) lo(5000); });
+    them.onclick = function () { moRay(!ray.classList.contains('mo')); them.blur(); };
+    function dong(tra) { if (!bm || bm.hidden) return; bm.hidden = true; nutMuc.setAttribute('aria-expanded', 'false'); if (tra) nutMuc.focus(); }
+    if (coMuc) {
+      bm.appendChild(danhSachMuc()); dsMuc.push(bm); var len = d.createElement('a'); len.className = 'nn-len'; len.href = '#'; len.textContent = 'Lên đầu trang'; len.onclick = function (e) { e.preventDefault(); scrollTo(0, 0); }; bm.appendChild(len);
+      nutMuc.onclick = function () { if (!bm.hidden) return dong(); bm.hidden = false; nutMuc.setAttribute('aria-expanded', 'true'); var o = $('[aria-current]', bm); if (o) bm.scrollTop = o.offsetTop - 120; };
+      bm.addEventListener('click', function (e) { if (e.target.closest('.nn-dong')) dong(true); else if (e.target.closest('a')) dong(); });
+    }
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { dong(true); if (ray.classList.contains('mo')) moRay(false); } });
+    d.addEventListener('pointerdown', function (e) { if (bm && !bm.contains(e.target) && !nutMuc.contains(e.target)) dong(); if (ray.classList.contains('mo') && !ray.contains(e.target)) moRay(false); });
+
+    /* Cuộn: đánh dấu mục đang đọc; kéo xuống thì thanh icon nép vào lề và nút Mục lục lánh đi, dừng tay thì Mục lục trở lại */
+    var cu = scrollY, cho_ = 0, hen = 0, chan = $('.chan-trang'), dangO = -1;
+    function xet() {
+      cho_ = 0; var y = scrollY, di_ = y - cu; if (Math.abs(di_) > 6) { nut.classList.toggle('lanh', di_ > 0 && !(bm && !bm.hidden)); if (di_ > 0) nep(); else lo(3500); cu = y; }
+      clearTimeout(hen); hen = setTimeout(function () { nut.classList.remove('lanh'); }, 700);
+      nut.classList.toggle('het', !!chan && chan.getBoundingClientRect().top < innerHeight * .75);
+      if (!dsMuc.length) return;
+      var o = -1; muc.forEach(function (h, i) { if (h.getBoundingClientRect().top < innerHeight * .3) o = i; });
+      if (o === dangO) return; dangO = o; if (nutMuc) $('small', nutMuc).textContent = o < 0 ? '' : (o + 1) + '/' + muc.length;
+      dsMuc.forEach(function (g) { $$('li a', g).forEach(function (a, i) { if (i === o) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); a.classList.toggle('qua', i < o); }); });
+    }
+    addEventListener('scroll', function () { if (!cho_) cho_ = requestAnimationFrame(xet); }, { passive: true }); xet();
+
+    /* ---- Lối đi tiếp: chọn trong feed những chuyện gần với bài đang đọc (cùng danh mục, trùng chữ trong tiêu đề), kèm tranh. Một chuyện xen giữa bài, bốn chuyện ở cuối trang. ---- */
+    if (!than) return;
+    var so = 0; slug.split('').forEach(function (c) { so = (so * 31 + c.charCodeAt(0)) % 9973; });
+    var anToan = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+    var nhanBai = (($('.bai-dau .nhan-bai') || {}).textContent || '').split('|')[0].trim() || { khan: 'Văn khấn', tet: 'Tết 2027', viec: 'Xem ngày', le: 'Lễ tết', hoc: 'Kiến thức lịch', tuoi: 'Kiến thức lịch', nep: 'Nếp nhà' }[nhom] || '';
+    function chuyenGan(xong) {
+      var BO = ' là gì và của cho có các trong ngày năm 2027 2026 cách một những khi nào thế với theo lịch xưa ', tu = function (t) { return t.toLowerCase().split(/[^0-9a-zà-ỹđ]+/).filter(function (w) { return w.length > 1 && BO.indexOf(' ' + w + ' ') < 0; }); };
+      var goc = tu(($('.bai h1') || d).textContent || ''), daCo = $$('a', than).map(function (a) { return a.pathname; });
+      function lay(nhan) {
+        if (window.FEED_THU) return fetch(window.FEED_THU).then(function (r) { return r.json(); }).then(function (l) { return l.filter(function (b) { return !nhan || b.nhan.indexOf(nhan) >= 0; }); });
+        return fetch('/feeds/posts/summary' + (nhan ? '/-/' + encodeURIComponent(nhan) : '') + '?alt=json&max-results=60').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+          return (j.feed.entry || []).map(function (e) { var u = (e.link || []).filter(function (x) { return x.rel === 'alternate'; })[0], m = /<!--\s*xn:([\w-]+)/.exec((e.summary || e.content || {}).$t || ''); return { t: e.title.$t, u: u ? u.href : '', slug: m && m[1] }; });
+        });
+      }
+      function loc(l) { return l.filter(function (b) { var a = d.createElement('a'); a.href = b.u; return b.slug && b.u && b.slug !== slug && a.pathname !== location.pathname; }).map(function (b, i) {
+        var a = d.createElement('a'); a.href = b.u; var c = tu(b.t); b.d = goc.filter(function (w) { return c.indexOf(w) >= 0; }).length * 3 - (daCo.indexOf(a.pathname) >= 0 ? 2 : 0) + ((so + i * 7) % 10) / 10; return b; }).sort(function (a, b) { return b.d - a.d; }); }
+      lay(nhanBai).then(function (l) { l = loc(l); if (l.length >= 5 || !nhanBai) return l; return lay('').then(function (m) { return l.concat(loc(m).filter(function (b) { return !l.some(function (x) { return x.slug === b.slug; }); })); }); }).then(xong).catch(function () { xong([]); });
+    }
+    function anhNho(b) { return '<img alt="" width="480" height="270" loading="lazy" decoding="async" src="' + GOC.replace(/web\/[^/]+\/$/, '') + 'anh/bai-viet/nho/' + b.slug + '.webp">'; }
+    var xenBai = d.createElement('aside'), docTiep = d.createElement('section'), baiO = $('.bai', cot) || than.parentNode; xenBai.className = 'xen-bai'; xenBai.setAttribute('aria-label', 'Chuyện gần với bài này'); docTiep.className = 'doc-tiep';
+    if (!/lien-he/.test(slug)) baiO.appendChild(docTiep);
+    /* Chỉ tải khi người đọc bắt đầu cuộn; ô giữa bài giữ sẵn chỗ nên chữ không nhảy */
+    var taiRoi = 0; function tai() {
+      if (taiRoi) return; taiRoi = 1; removeEventListener('scroll', tai);
+      chuyenGan(function (l) {
+        var giua = xenBai.parentNode && l.shift(); if (giua) xenBai.innerHTML = '<a href="' + anToan(giua.u) + '">' + anhNho(giua) + '<span><small>Đọc tiếp</small><b>' + anToan(giua.t) + '</b></span></a>'; else xenBai.remove();
+        if (ke.parentNode && l.length > 6) { ke.setAttribute('aria-label', 'Chuyện nên đọc'); ke.innerHTML = '<p><b>' + (khan_ ? 'Xem thêm' : 'Ông Đồ kể tiếp') + '</b></p>' + l.slice(4, 7).map(function (b) { return '<a href="' + anToan(b.u) + '">' + anhNho(b) + '<b>' + anToan(b.t) + '</b></a>'; }).join(''); gon(); }
+        l = l.slice(0, 4); if (l.length < 2) return docTiep.remove(); if (l.length === 3) l.pop();
+        docTiep.innerHTML = '<h2>' + (khan_ ? 'Bài khấn và lễ liên quan' : laBai ? 'Chuyện gần với bài này' : 'Đọc thêm trong làng') + '</h2><div>' + l.map(function (b) { return '<a href="' + anToan(b.u) + '">' + anhNho(b) + '<b>' + anToan(b.t) + '</b></a>'; }).join('') + '</div>';
+        $$('img', docTiep).concat($$('img', xenBai), $$('img', ke)).forEach(function (i) { i.onerror = function () { i.remove(); }; });
+      });
+    }
+    addEventListener('scroll', tai, { passive: true }); setTimeout(tai, 6000);
+
+    /* ---- Hộp mời theo dõi giữa bài. Mỗi bài một hộp có ông Đồ, bài dài thêm một dòng nhỏ gần cuối. Kênh chọn theo tên bài nên mở lại vẫn thế.
+       Bài khấn: chỉ một dòng ở cuối bài, không chen vào lời khấn. ---- */
+    if (!laBai || !than) return;
+    function chon(ds, bo) { var l = ds.filter(function (k) { return k !== bo && da.indexOf(k) < 0; }); if (!l.length) l = ds.filter(function (k) { return k !== bo; }); return l[so % l.length]; }
+    var CHINH = ['yt', 'fb', 'tt', 'yt', 'fb', 'tt', 'yt', 'fb', 'yt', 'bot'], PHU = ['fb', 'yt', 'tt', 'bot', 'fb', 'yt', 'tg', 'tt', 'ig', 'yt', 'fb', 'th'];
+    var LOI = { yt: 'Ông còn kể chuyện xưa trên YouTube', fb: 'Có chuyện mới, ông đăng cả trên Facebook', tt: 'Bận thì nghe chuyện ngắn trên TikTok', bot: 'Cần tra ngày, nhắn cho bot trên Telegram' };
+    var DONG = { yt: 'Chuyện mới của ông Đồ có trên YouTube.', fb: 'Chuyện mới của ông Đồ có trên Facebook.', tt: 'Chuyện ngắn của ông Đồ có trên TikTok.', bot: 'Đổi lịch, tra tuổi ngay trong Telegram.', tg: 'Tờ lịch mỗi ngày có trên kênh Telegram.', ig: 'Bạn gặp ông Đồ trên Instagram nữa nhé.', th: 'Bạn gặp ông Đồ trên Threads nữa nhé.' };
+    function dongNho(k) { var o = d.createElement('aside'); o.className = 'moi-dong'; o.setAttribute('aria-label', 'Theo dõi Lịch Xưa'); o.innerHTML = lk(k, '', hinh(KENH[k][1], 40) + '<span>' + (khan_ ? DONG[k].replace('Chuyện mới của ông Đồ', 'Bài mới của Lịch Xưa') : DONG[k]) + '</span><b>' + KENH[k][3] + '</b>', 'cuoi-bai'); return o; }
+var chia = $('.chia');
+    if (chia) {
+      /* Hàng chia sẻ của theme: đổi chữ thành icon cho gọn một dòng */
+      [['a[href*="facebook"]', 'facebook'], ['a[href*="t.me"]', 'telegram'], ['.nut-chep-lk', 'chep-link']].forEach(function (x) { var n = $(x[0], chia); if (!n) return; n.setAttribute('aria-label', n.textContent.trim()); n.title = n.textContent.trim(); n.innerHTML = hinh(x[1], 30); });
+      chia.className += ' gon'; chia.insertAdjacentHTML('afterbegin', '<b>Chia sẻ</b>');
+      if (!khan_) chia.insertAdjacentHTML('beforeend', lk('gg', 'nut nut-dg', hinh('danh-gia', 30) + 'Đánh giá', 'cuoi-bai'));
+    }
+    if (khan_) { than.appendChild(dongNho(chon(['tg', 'fb', 'yt']))); return; }
+    /* Chỗ đặt: trước một tiêu đề mục mà ngay trên là đoạn chữ hay danh sách, không dính ô lời cụ hay khối tranh khác */
+    var tren = than.getBoundingClientRect().top, cao_ = than.offsetHeight, dat = [];
+    function choDat(tl, tu, den) {
+      var t = null, xa = 1; muc.forEach(function (h, i) {
+        var v = (h.getBoundingClientRect().top - tren) / cao_, tr = h.previousElementSibling; if (i < 1 || v < tu || v > den || !tr || dat.some(function (x) { return Math.abs(x.getBoundingClientRect().top - h.getBoundingClientRect().top) < 420; })) return;
+        var x = Math.abs(v - tl) + (/^(P|UL|OL)$/.test(tr.tagName) && !tr.className ? 0 : /cu-do|kb|tranh|sap/.test(tr.className) || tr.querySelector('img') ? .16 : .05); if (x < xa) { xa = x; t = h; }
+      }); if (t) dat.push(t); return t;
+    }
+    /* Bốn chỗ nghỉ, cách nhau ít nhất nửa màn hình: đồ nghề (chỉ màn hình hẹp, máy tính đã có ở cột bên), mời theo dõi, một chuyện có tranh, dòng theo dõi nhỏ */
+    var h1_ = choDat(.42, .3, .62) || choDat(.42, .08, .92), k1 = chon(CHINH), hDo = choDat(.18, .04, .34), hBai = cao_ > 2400 && choDat(.66, .5, .82), h2_ = cao_ > 3600 && choDat(.88, .74, .97);
+    if (hDo) {
+      var xd = d.createElement('nav'); xd.className = 'xen-do'; xd.setAttribute('aria-label', 'Công cụ hợp với bài');
+      xd.innerHTML = '<b>Thử ngay</b>' + (HOP[nhom] || HOP.chung).slice(0, 3).map(function (t) { return '<a href="/p/' + t + '.html"><img alt="" src="' + GOC + 'tranh/icon/' + DO[t][0] + '.svg" width="44" height="44" loading="lazy">' + DO[t][1] + '</a>'; }).join('');
+      than.insertBefore(xd, hDo); d.body.classList.add('co-xen-do');
+    }
+    if (hBai) than.insertBefore(xenBai, hBai);
+    if (h1_) {
+      var m = d.createElement('aside'); m.className = 'moi-theo k-' + k1; m.setAttribute('aria-label', 'Theo dõi Lịch Xưa');
+      m.innerHTML = '<img class="moi-ong" alt="" src="' + GOC + 'cu-do/cu-do-' + { yt: 'goi-video', fb: 'cho-chu', tt: 'dien-thoai', bot: 'giup-tra-lich' }[k1] + '.svg" width="640" height="800" loading="lazy" decoding="async"><div><b>' + LOI[k1] + '</b>' + lk(k1, 'moi-nut', hinh(KENH[k1][1], 30) + KENH[k1][3], 'giua-bai') + '</div>';
+      than.insertBefore(m, h1_);
+    }
+    if (h2_) than.insertBefore(dongNho(chon(PHU, k1)), h2_);
+  }
