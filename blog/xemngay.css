@@ -100,7 +100,8 @@ linear-gradient(#fdfdf9 0 0) 0 10%/20px 6px,linear-gradient(#fdfdf9 0 0) 0 31%/2
 .tuan .luoi a{flex:0 0 calc((100% - (var(--n) - 1) * 2px) / var(--n));min-width:0;min-height:0;padding:3px 0;border-width:1.5px;background:var(--mat);line-height:1.15}.tuan .luoi .dep{background:#f8cf62}.tuan .luoi .chon{background:var(--muc)}
 .tuan .luoi b{font-size:1.22rem;line-height:1.15;white-space:nowrap}.tuan .luoi small{font-size:.74rem;line-height:1.15}.tuan .luoi span{font-size:.7rem;font-weight:700;color:var(--muc2)}.tuan .luoi .cn span{color:var(--do)}.tuan .luoi .chon span{color:#fff}
 .tuan .chu-giai{display:flex;align-items:center;gap:0 10px;margin:3px 2px 0;font-size:.76rem;line-height:1.55;color:var(--muc2)}.tuan .chu-giai b{margin-left:auto;color:var(--muc)}.tuan .chu-giai a{margin-left:auto;color:var(--muc);font-weight:700}.tuan .chu-giai i{width:6px;height:6px;margin-right:3px}
-.tuan .chu-giai>*{white-space:nowrap}@container (max-width:399px){.tuan .chu-giai{gap:0 7px;font-size:.7rem}}
+.tuan .chu-giai>*{white-space:nowrap}@container (max-width:309px){.tuan .chu-giai{flex-wrap:wrap}}
+@container (max-width:399px){.tuan .chu-giai{gap:0 7px;font-size:.7rem}}
 .tuan .luoi i{top:3px;right:3px;width:5px;height:5px}
 @media (max-width:899px){.canh{padding-bottom:8px}.canh+[data-xn="hom-nay"]{margin-top:12px}}
 /* Trang lịch tháng: bộ lọc, chú thích nổi */
@@ -187,6 +188,7 @@ summary{cursor:pointer;min-height:46px;display:list-item;padding:11px 0;font-wei
 .trang-loi .dau-muc{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:16px;align-items:end}.trang-loi .dau-muc>div{align-self:center}
 #Header1,#BlogSearch1,#FeaturedPost1,#BlogArchive1,#Attribution1,#ReportAbuse1,#Label1,.blog-feeds,.post-feeds{display:none!important}
 
+
 /* Khu làng của ông Đồ Nghiên: dải làng dưới đầu trang, cảnh đầu danh mục, bản đồ làng, lời ông, đồng lúa ở chân trang */
 
 .dau-trang::after{content:"";display:block;height:46px;background:var(--hoe-n) url(tranh/canh/dai-dau-lang.svg) center bottom/auto 42px repeat-x}.trang-chu .dau-trang::after{display:none}
@@ -200,7 +202,7 @@ summary{cursor:pointer;min-height:46px;display:list-item;padding:11px 0;font-wei
 .tam-viec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;margin-top:22px}.tam-viec a{display:grid;justify-items:center;gap:6px;color:var(--muc);text-align:center;text-decoration:none;line-height:1.3}.tam-viec img{width:64px;height:64px;transition:transform .15s}.tam-viec b{font-size:.95rem;font-weight:600}.tam-viec a:hover img{transform:translateY(-4px)}.tam-viec a:hover b{text-decoration:underline}
 /* Cổng làng ngày Tết và các ngày sắp tới */
 .sap-tet{display:grid;gap:28px}.sap-tet h2{font-size:1.75rem;font-weight:800;margin-bottom:12px}
-.ct-tranh{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:var(--do);color:#fff;border:9px solid var(--muc);border-image:var(--khac) 9 stretch;text-decoration:none;text-align:center}.ct-tranh [data-xn]{display:grid;min-height:0!important;padding:16px 12px 6px}.ct-tranh b{font:800 clamp(4.5rem,18vw,7rem)/.95 var(--tua);color:#fbd35a;font-variant-numeric:lining-nums}.ct-tranh span span{font:700 1.4rem/1.3 var(--tua)}.ct-tranh small{font-size:.95rem}.ct-tranh img{display:block;width:100%;height:auto;margin-top:auto}
+.ct-tranh{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;background:var(--do);color:#fff;border:9px solid var(--muc);border-image:var(--khac) 9 stretch;text-decoration:none;text-align:center}.ct-tranh [data-xn]{display:grid;min-height:0!important;padding:16px 12px 6px}.ct-tranh b{font:800 clamp(4.5rem,18vw,7rem)/.95 var(--tua);color:#fbd35a;font-variant-numeric:lining-nums}.ct-tranh b.nay{font-size:clamp(3rem,12vw,4.6rem);line-height:1.1}.ct-tranh span span{font:700 1.4rem/1.3 var(--tua)}.ct-tranh small{font-size:.95rem}.ct-tranh img{display:block;width:100%;height:auto;margin-top:auto}
 /* Kệ đồ nghề: mỗi hàng icon đứng trên một tấm gỗ */
 .gia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 0}.gia a{position:relative;display:grid;justify-items:center;align-content:start;padding:0 6px;color:var(--muc);text-align:center;text-decoration:none;line-height:1.35}.gia img{width:84px;height:84px;margin-bottom:26px;transition:transform .15s}.gia a::before{content:"";position:absolute;left:0;right:0;top:82px;height:17px;background:#9a4a2c;border:solid var(--muc);border-width:3px 0}.gia b{font:700 1.12rem/1.3 var(--tua)}.gia span{font-size:.92rem;color:var(--mo)}.gia a:hover img{transform:translateY(-5px)}.gia a:hover b{text-decoration:underline}
 .ke-do h2,.vong-lang h2{font-size:1.75rem;font-weight:800;margin-bottom:8px}.ke-do .cu{display:none}
@@ -308,3 +310,7 @@ summary{cursor:pointer;min-height:46px;display:list-item;padding:11px 0;font-wei
 .cu:hover img{scale:1.12}.to-cu .cu:hover img{scale:1.45}.bai-dau .cu{overflow:hidden}.bai-dau .cu:hover img{scale:1.07}
 .canh-ve .ong{transform-box:fill-box;transform-origin:50% 100%;animation:cu-tho 3.8s ease-in-out infinite;transition:scale .25s}.canh-ve #lg-ong:hover .ong{scale:1.15}.ong-cuoi{display:none}#lg-ong:hover .ong-cuoi{display:inline}
 @media (prefers-reduced-motion:reduce){.cu img,.canh-ve .ong,.tam summary img{animation:none}}
+/* Dòng báo của link xem thử ?thu=ngày-tháng-năm */
+.xem-thu{margin:0;padding:8px 16px;background:var(--do);color:#fff;text-align:center;font-size:1rem;line-height:1.5}.xem-thu a{color:inherit;font-weight:700}
+/* Cụm công cụ gập được: trang Công cụ và menu ứng dụng */
+.cum{margin:6px 0 0}.cum summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer;list-style:none}.cum summary::-webkit-details-marker{display:none}.cum summary::after{content:"";flex:none;width:9px;height:9px;margin:0 8px 4px 0;border:solid var(--muc);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.cum[open] summary::after{margin-bottom:-4px;transform:rotate(-135deg)}.cum summary:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
