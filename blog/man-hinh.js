@@ -1,7 +1,6 @@
 
   /* ===== Ứng dụng Lịch Xưa (app.lichxua.com) =====
-     manHinh(): trên web, nút "Cài ứng dụng Lịch Xưa" cuối thẻ của ông đồ góc phải (doc-bai.js dựng thẻ trước).
-     Trình duyệt có navigator.install (Chrome, Edge trên máy tính từ bản 158) thì bấm là hỏi cài ngay, không mở trang ứng dụng. Chưa có thì bấm hiện cách cài. caiApp(): nút Cài vào máy trong chính ứng dụng.
+     manHinh(): trên web, một dòng "Ứng dụng Lịch Xưa" cuối thẻ của ông đồ góc phải (doc-bai.js dựng thẻ trước), bấm mới hiện cách cài. caiApp(): nút Cài vào máy trong chính ứng dụng.
      Tệp cài cũ của từng trang (cong-cu/cai-dat.mjs) vẫn giữ trong <head> để icon khách đã thêm từ trước chạy tiếp. */
   var UD = 'https://app.lichxua.com';
   function mayGi() {
@@ -29,22 +28,11 @@
     if (daCai() || !the) return;
     var slug = (/([\w-]+)\.webmanifest/.exec(man ? man.getAttribute('href') : '') || [])[1] || 'trang-chu', link = UD + (slug === 'trang-chu' || slug === 'xin-chu-ong-do' ? '/' : '/p/' + slug + '.html'), m = mayGi();
     function dem(viec) { if (window.gtag) gtag('event', 'ung_dung', { viec: viec, cong_cu: slug }); }
-    var o = d.createElement('details'); o.className = 'mh-gon'; o.innerHTML = '<summary><img src="' + GOC + 'cai/trang-chu-180.png" alt="" width="28" height="28" loading="lazy"><span>Cài ứng dụng Lịch Xưa</span></summary>'; the.appendChild(o);
+    var o = d.createElement('details'); o.className = 'mh-gon'; o.innerHTML = '<summary><img src="' + GOC + 'cai/trang-chu-180.png" alt="" width="28" height="28" loading="lazy"><span>Ứng dụng Lịch Xưa</span></summary>'; the.appendChild(o);
     var mo = '<a href="' + link + '" target="_blank" rel="noopener">Mở ứng dụng</a>', b = d.createElement('section'); b.className = 'mh-cach';
     b.innerHTML = '<p>Mở cửa sổ riêng, không có mạng vẫn xem được.</p>' + (m.trongApp ? cacBuoc([nut + ' mh-chep">Chép link ứng dụng</button>', 'Mở <b>' + (m.ip ? 'Safari' : 'Chrome') + '</b>, dán vào thanh địa chỉ']) : cacBuoc([mo].concat(m.ip || m.safari || m.cao ? buocCai() : ['Bấm <b>Cài vào máy</b> ở góc trên'])));
     o.appendChild(b); o.addEventListener('toggle', function () { if (o.open) { the.scrollTop = the.scrollHeight; dem('xem_cach'); } });
     var c = $('.mh-chep', b), a = $('a', b); if (c) c.onclick = function () { chep(c, link); dem('chep_link'); }; if (a) a.addEventListener('click', function () { dem('mo_ung_dung'); });
-    if (!navigator.install || m.trongApp) return;
-    var cai = d.createElement('button'); cai.type = 'button'; cai.className = 'mh-cai'; cai.innerHTML = $('summary', o).innerHTML; o.hidden = true; the.appendChild(cai);
-    function chiCach() { cai.remove(); o.hidden = false; o.open = true; } // không cài thẳng được thì trở về cách cũ
-    cai.onclick = function () {
-      dem('bam_cai'); cai.disabled = true;
-      navigator.install({ manifest: UD + '/app.webmanifest' }).then(function () { dem('da_cai'); $('span', cai).textContent = 'Đã cài, mở từ icon trên máy'; }, function (e) {
-        cai.disabled = false; if (e.name !== 'AbortError') return chiCach();
-        /* Bấm Hủy thì thôi. Đã chặn quyền cài của trang này thì bấm lại cũng không hỏi nữa nên chỉ cách khác. */
-        navigator.permissions.query({ name: 'web-app-installation' }).then(function (q) { if (q.state === 'denied') chiCach(); }).catch(function () {});
-      });
-    };
   }
 
   /* Trong ứng dụng: trình duyệt cho cài thì bấm là hỏi ngay, không thì chỉ cách làm */

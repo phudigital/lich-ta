@@ -155,13 +155,7 @@ var XN = (function (DL) {
       suKien: suKien(d, m, al, n)
     };
   }
-  /* Link xem thử: thêm ?thu=6-2-2027 vào địa chỉ thì cả trang chạy như đang ở ngày đó (giao-dien.js hiện dòng báo). Bot và lúc dựng không có location nên không ảnh hưởng. */
-  function homNay() {
-    var t = new Date(Date.now() + TZ * 36e5), r = { d: t.getUTCDate(), m: t.getUTCMonth() + 1, y: t.getUTCFullYear(), h: t.getUTCHours(), p: t.getUTCMinutes() },
-      x = typeof location === 'object' && location && /[?&]thu=(\d{1,2})-(\d{1,2})-(\d{4})(?:&|$)/.exec(location.search || '');
-    if (x && +x[3] >= 1900 && +x[3] <= 2099 && hopLe(+x[1], +x[2], +x[3])) { r.d = +x[1]; r.m = +x[2]; r.y = +x[3]; r.thu = true; }
-    return r;
-  }
+  function homNay() { var t = new Date(Date.now() + TZ * 36e5); return { d: t.getUTCDate(), m: t.getUTCMonth() + 1, y: t.getUTCFullYear(), h: t.getUTCHours(), p: t.getUTCMinutes() }; }
   function thang(m, y) { var o = [], d = 1; while (hopLe(d, m, y)) o.push(ngay(d++, m, y)); return o; }
 
   /* ---------- Chọn ngày theo việc ---------- */
