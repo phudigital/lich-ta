@@ -358,8 +358,17 @@
       for (i = 0; i < 120 && c < so_; i++) { x = XN.tuJd(j + i); n = XN.ngay(x.d, x.m, x.y); if (n.suKien.length && !/^Mùng [23] Tết/.test(n.suKien[0].ten)) { o += dongLe(n, i); c++; } }
       g.innerHTML = '<ul class="sap">' + o + '</ul>';
     },
+    /* Ô đếm ngược ở trang chủ: ngày nghỉ luật định gần nhất (XN.cc.nghiLe). Qua dịp này thì tự sang dịp sau, đổi cả tranh và link. */
     'con-tet': function (g) {
-      var y = XN.sangAm(H.d, H.m, H.y).y + 1, t = XN.sangDuong(1, 1, y); g.innerHTML = '<b>' + cach(t) + '</b><span>ngày nữa đến Tết ' + XN.canChiNam(y) + '</span><small>Mùng 1 là ' + XN.ngay(t.d, t.m, t.y).thu + ', ' + ngan(t) + '</small>';
+      var W = 'https://www.lichxua.com/', n = XN.cc.nghiLe(H), k = n.k, t = n.ngay, a = g.parentNode, anh = $('img', a), lk = t.y === 2027 ? W + '2026/12/lich-nghi-le-2027.html' : '/p/lich-thang.html';
+      /* Bài riêng của từng dịp: [ngày bắt đầu dẫn tới, địa chỉ]. Bài hẹn giờ thì để sau ngày đăng một hôm, khỏi dẫn tới trang chưa có. */
+      var bai = { 'tet-2027': [0, '/p/tet-2027.html'], 'gio-to-2027': [20270220, W + '2027/02/gio-to-hung-vuong-2027.html'], '30-4-2027': [20270326, W + '2027/03/nghi-le-30-4-1-5-2027.html'], 'tet-2028': [20270209, W + '2027/02/tet-nguyen-dan-2028.html'] }[k + '-' + t.y];
+      if (bai && H.y * 1e4 + H.m * 100 + H.d >= bai[0]) lk = bai[1];
+      var ngay = XN.ngay(t.d, t.m, t.y).thu + ', ' + ngan(t), dong = k === 'tet' ? 'Mùng 1 là ' + ngay : k === 'gio-to' ? 'Mùng 10 tháng Ba âm, ' + ngay : ngay;
+      g.innerHTML = n.con ? '<b>' + n.con + '</b><span>ngày nữa đến ' + n.ten + '</span><small>' + dong + (n.loi ? '. ' + n.loi : '') + '</small>'
+        : '<b class="nay">' + (k === 'tet' ? 'Mùng ' + (n.thu + 1) : 'Hôm nay') + '</b><span>' + (k === 'tet' ? 'Chúc mừng năm mới ' + XN.canChiNam(t.y) : hoa(n.ten)) + '</span><small>' + (n.loi || 'Ngày nghỉ hưởng nguyên lương') + '</small>';
+      if (a.tagName === 'A') a.href = lk;
+      if (anh) anh.src = GOC + 'tranh/canh/canh-' + { 'tet-tay': 'ben-nuoc', tet: 'cong-lang', 'gio-to': 'san-dinh', '30-4': 'dong-lua', '27-7': 'nha-ba-gian', '2-9': 'san-hoi', '24-11': 'doc-sach' }[k] + '-trong.svg';
     },
     /* Tờ lịch nhỏ ở cột bên */
     'to-nho': function (g) {
@@ -490,6 +499,7 @@
     $$('[data-xn]').forEach(function (g) { var k = KHOI[g.dataset.xn]; if (k) try { k(g); g.classList.add('xong'); } catch (e) { if (window.console) console.error(g.dataset.xn, e); } });
     $$('[data-tu]').forEach(function (e) { if (e.dataset.tu <= H.y + '-' + ('0' + H.m).slice(-2) + '-' + ('0' + H.d).slice(-2)) e.hidden = false; }); // ô trên kệ hiện từ ngày trang đã lên
     $$('.khan').forEach(khan); if (APP) { napCu(d); caiApp(); } else khungBlog();
+    if (H.thu) { var xt = d.createElement('p'); xt.className = 'xem-thu'; xt.innerHTML = 'Đang xem thử ngày ' + ngan(H) + '. <a href="' + location.pathname + '">Về hôm nay</a>'; d.body.appendChild(xt); }
     $$('[data-nay]').forEach(function (e) { var n = XN.ngay(H.d, H.m, H.y); e.innerHTML = '<b>' + n.thu + ' ' + n.d + '/' + n.m + '</b>, âm lịch ' + n.al.d + '/' + n.al.m + ', ngày ' + n.canChi.ngay; });
     var mn = $('.nut-menu'), nv = $('.dieu-huong'); if (mn && nv) mn.onclick = function () { var m = nv.classList.toggle('mo'); mn.setAttribute('aria-expanded', m); };
     $$('.nut-chep-lk').forEach(function (b) { b.onclick = function () { chep(b, b.dataset.url || location.href); }; });
