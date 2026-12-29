@@ -5,7 +5,7 @@
 .cc [hidden]{display:none!important}.cc-nut{margin-top:16px}.nut.gon{min-height:44px;padding:0 12px;font-size:.94rem}.tab.tab3{grid-template-columns:repeat(3,1fr)}.tab3 .nut{white-space:normal;text-align:center;line-height:1.25;padding:6px 4px}
 .nhan-o{font-weight:600;font-size:.96rem;margin:0 0 6px}.loi-nhap{padding:12px 14px;border:2px solid var(--do);background:var(--mat)}
 .moc{display:inline-block;padding:1px 8px;border:2px solid var(--muc);border-radius:2px;font-size:.88rem;font-weight:600;line-height:1.45;white-space:nowrap}.moc.tot{background:var(--la);border-color:var(--la);color:#fff}.moc.xau{background:var(--muc);color:#fff}.moc.vua{background:var(--mat);border-color:var(--vach2)}
-.cc tr.noi td{background:var(--hoe-n)}.cc tr.noi td:first-child{box-shadow:inset 5px 0 var(--hoe);padding-left:12px}.cc .cuon table{min-width:0}.cc .cuon .moc{margin-bottom:3px}.cc small{color:var(--muc2);font-size:.86rem}
+.cc tr.noi td,.than-bai tr.noi td{background:var(--hoe-n)}.cc tr.noi td:first-child{box-shadow:inset 5px 0 var(--hoe);padding-left:12px}.cc .cuon table{min-width:0}.cc .cuon .moc{margin-bottom:3px}.cc small{color:var(--muc2);font-size:.86rem}
 .o-mau{display:inline-flex;align-items:center;gap:6px;margin-right:10px;white-space:nowrap}.o-mau i{width:20px;height:20px;border:2px solid var(--muc)}
 .cc .co-tranh{grid-template-columns:auto minmax(0,1fr)}.cc details{margin-top:14px}.cc summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 /* xin chữ */

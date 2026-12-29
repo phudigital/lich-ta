@@ -47,12 +47,12 @@
     }).catch(function () { delete khoAnh[t]; return null; }));
   }
   function xinChu(g) {
-    var kieu = 'chu', luot = 0, W = 1080, HH = 1350, nam = H.m > 2 || am(H).y === H.y ? am(H).m >= 11 ? am(H).y + 1 : am(H).y : H.y; g.classList.add('o', 'cc');
-    g.innerHTML = tab([['chu', 'Xin một chữ'], ['doi', 'Câu đối'], ['thiep', 'Thiệp chúc']], 'chu') + '<div class="xc"><form class="mau"><div class="rong xc-chu" data-k="chu"><p class="nhan-o">Chọn một chữ</p><div class="hang">' + CHU.map(function (x, i) { return nut + (i ? '' : ' chon') + '" data-chu="' + x[0] + '">' + x[0] + '</button>'; }).join('') + '</div></div><label class="rong" data-k="chu">Hoặc gõ chữ bạn muốn<input name="t" maxlength="14" placeholder="Bình An" autocomplete="off"></label>' +
+    var L = docLk('xin-chu'), kieu = L.kieu || 'chu', luot = 0, W = 1080, HH = 1350, nam = H.m > 2 || am(H).y === H.y ? am(H).m >= 11 ? am(H).y + 1 : am(H).y : H.y; g.classList.add('o', 'cc');
+    g.innerHTML = tab([['chu', 'Xin một chữ'], ['doi', 'Câu đối'], ['thiep', 'Thiệp chúc']], kieu) + '<div class="xc"><form class="mau"><div class="rong xc-chu" data-k="chu"><p class="nhan-o">Chọn một chữ</p><div class="hang">' + CHU.map(function (x, i) { return nut + (i ? '' : ' chon') + '" data-chu="' + x[0] + '">' + x[0] + '</button>'; }).join('') + '</div></div><label class="rong" data-k="chu">Hoặc gõ chữ bạn muốn<input name="t" maxlength="14" placeholder="Bình An" autocomplete="off"></label>' +
       '<label class="rong" data-k="doi" hidden>Câu đối<select name="doi">' + DOI.map(function (x, i) { return '<option value="' + i + '">' + x[0] + '</option>'; }).join('') + '<option value="x">Tự gõ</option></select></label><label class="rong" data-k="doix" hidden>Vế trên, 4 đến 8 chữ<input name="v1" maxlength="60" value="' + DOI[3][0] + '"></label><label class="rong" data-k="doix" hidden>Vế dưới, bằng số chữ vế trên<input name="v2" maxlength="60" value="' + DOI[3][1] + '"></label>' +
       '<label data-k="thiep" hidden>Gửi cho<select name="ai">' + Object.keys(CHUC).map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label><label class="rong" data-k="thiep" hidden>Lời chúc<textarea name="loi" rows="4" maxlength="180">' + CHUC['Ông bà'] + '</textarea></label>' +
-      '<label class="rong">Tên người nhận<input name="ten" maxlength="34" placeholder="Gia đình bác Ba" autocomplete="off"></label><label>Màu giấy<select name="giay"><option value="do">Đỏ điều</option><option value="vang">Vàng hòe</option><option value="diep">Giấy điệp</option></select></label><label>Hình<select name="hinh">' + chon(HOA_TIET, 'banh-chung') + '</select></label></form>' +
-      '<div class="xc-anh"><canvas width="' + W + '" height="' + HH + '" role="img"></canvas><p class="mo xc-loi" aria-live="polite"></p><div class="hang">' + nut + ' chinh" data-tai>Tải ảnh về</button>' + nut + '" data-chia>Gửi cho bạn bè</button></div></div></div>';
+      '<label class="rong">Tên người nhận<input name="ten" maxlength="34" placeholder="Gia đình bác Ba" autocomplete="off"></label><label>Màu giấy<select name="giay"><option value="do">Đỏ điều</option><option value="vang">Vàng hòe</option><option value="diep">Giấy điệp</option></select></label><label>Hình<select name="hinh">' + chon(HOA_TIET, L.hinh === 'khong' ? '' : L.hinh || 'banh-chung') + '</select></label></form>' +
+      '<div class="xc-anh"><canvas width="' + W + '" height="' + HH + '" role="img"></canvas><p class="mo xc-loi" aria-live="polite"></p><div class="hang">' + nut + ' chinh" data-tai>Tải ảnh về</button>' + nut + '" data-chia>Gửi cho bạn bè</button>' + nut + '" data-lk>Chép link mẫu này</button></div></div></div>';
     var f = $('form', g), cv = $('canvas', g), x = cv.getContext('2d'), chu = 'Phúc';
     var GI = { do: ['#b3261a', '#f8cf58', '#1b1a18', '#fdfdf9'], vang: ['#f3b61f', '#1b1a18', '#b3261a', '#1b1a18'], diep: ['#fdfdf9', '#1b1a18', '#b3261a', '#403d37'] };
     function rang(cx, y, r, n, m) { for (var i = 0; i < n; i++) { x.beginPath(); x.arc(cx + (i - (n - 1) / 2) * m, y, r, 0, 7); x.fill(); } }
@@ -99,13 +99,16 @@
     function xuat(cb) { cv.toBlob(function (b) { cb(b); }, 'image/png'); }
     $('[data-tai]', g).onclick = function () { xuat(function (b) { taiTep('lichxua-' + kieu + '.png', 'image/png', b); }); };
     var cs = $('[data-chia]', g); if (!navigator.share || !navigator.canShare) cs.remove(); else cs.onclick = function () { xuat(function (b) { var t = new File([b], 'lichxua-' + kieu + '.png', { type: 'image/png' }), o = { files: [t], text: 'Xin chữ ông Đồ ở ' + location.href.split('?')[0] }; if (!navigator.canShare(o)) o = { url: location.href, title: d.title }; navigator.share(o).catch(function () {}); }); };
-    lam(1);
+    /* Link chỉ mang kiểu, chữ, câu đối có sẵn, màu giấy và hình. Tên người nhận và lời tự gõ không đưa vào link. */
+    $('[data-lk]', g).onclick = function () { chep(this, duongLk('xin-chu', { kieu: kieu, chu: kieu === 'chu' ? f.t.value.trim() || chu : '', doi: kieu === 'doi' && f.doi.value !== 'x' ? f.doi.value : '', giay: f.giay.value, hinh: f.hinh.value || 'khong' })); };
+    if (L.giay) f.giay.value = L.giay; if (L.doi) f.doi.value = L.doi; if (L.chu) { var co = $$('[data-chu]', f).filter(function (b) { return b.dataset.chu === L.chu; })[0]; if (co) co.onclick(); else { f.t.value = L.chu; $$('[data-chu]', f).forEach(function (o) { o.classList.remove('chon'); }); } }
+    hien(); lam(1);
   }
 
   /* ---------- 3. Thước Lỗ Ban ---------- */
   function loBan(g) {
-    var MAU_ = [['Cửa một cánh', 810], ['Cửa cao', 2125], ['Cửa sổ', 1070], ['Bàn thờ ngang', 1530], ['Bàn thờ sâu', 610], ['Mặt bếp cao', 810]], v = 810, L = [52, 42, 38]; g.classList.add('o', 'cc');
-    g.innerHTML = '<form class="mau"><label class="rong">Kích thước cần đo, tính bằng cm<input name="v" type="number" inputmode="decimal" min="2" max="2000" step="0.1" value="81"></label><div class="hang rong">' + MAU_.map(function (m) { return nut + ' gon" data-mm="' + m[1] + '">' + m[0] + ' ' + String(m[1] / 10).replace('.', ',') + '</button>'; }).join('') + '</div></form><div class="lb-thuoc" tabindex="0" role="slider" aria-label="Kéo thước để đổi kích thước" aria-valuemin="20" aria-valuemax="20000"></div><p class="mo">Kéo ngang trên thước để dò số. Khoảng đỏ là khoảng thợ chuộng, khoảng đen thì thường né.</p><div class="kq" aria-live="polite"></div><div class="hang cc-nut">' + nut + '" data-chep>Chép kết quả</button></div>';
+    var MAU_ = [['Cửa một cánh', 810], ['Cửa cao', 2125], ['Cửa sổ', 1070], ['Bàn thờ ngang', 1530], ['Bàn thờ sâu', 610], ['Mặt bếp cao', 810]], v = Math.round((docLk('lo-ban').cm || 81) * 10), L = [52, 42, 38]; g.classList.add('o', 'cc');
+    g.innerHTML = '<form class="mau"><label class="rong">Kích thước cần đo, tính bằng cm<input name="v" type="number" inputmode="decimal" min="2" max="2000" step="0.1" value="' + v / 10 + '"></label><div class="hang rong">' + MAU_.map(function (m) { return nut + ' gon" data-mm="' + m[1] + '">' + m[0] + ' ' + String(m[1] / 10).replace('.', ',') + '</button>'; }).join('') + '</div></form><div class="lb-thuoc" tabindex="0" role="slider" aria-label="Kéo thước để đổi kích thước" aria-valuemin="20" aria-valuemax="20000"></div><p class="mo">Kéo ngang trên thước để dò số. Khoảng đỏ là khoảng thợ chuộng, khoảng đen thì thường né.</p><div class="kq" aria-live="polite"></div><div class="hang cc-nut">' + nut + '" data-chep>Chép kết quả</button></div>';
     var f = $('form', g), t = $('.lb-thuoc', g), chu = '';
     function cm(m) { return String(Math.round(m) / 10).replace('.', ','); }
     function ve() {
@@ -127,7 +130,7 @@
     $$('[data-mm]', f).forEach(function (b) { b.onclick = function () { datV(+b.dataset.mm); }; });
     var x0 = null, v0; t.onpointerdown = function (e) { x0 = e.clientX; v0 = v; t.setPointerCapture(e.pointerId); }; t.onpointermove = function (e) { if (x0 !== null) datV(v0 - (e.clientX - x0) * 260 / t.clientWidth); }; t.onpointerup = t.onpointercancel = function () { x0 = null; };
     t.onkeydown = function (e) { var k = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1, PageDown: -50, PageUp: 50 }[e.key]; if (k) { e.preventDefault(); datV(v + k); } };
-    $('[data-chep]', g).onclick = function () { chep(this, chu + '\n' + location.href); }; ve();
+    $('[data-chep]', g).onclick = function () { chep(this, chu + '\n' + duongLk('lo-ban', { cm: v / 10 })); }; ve();
   }
 
   /* ---------- 6. Lời gợi ý thần số: để ngẫm, không phán ---------- */
@@ -196,17 +199,17 @@
   Object.assign(KHOI, {
     'xin-chu': xinChu, 'lo-ban': loBan, 'dem-nguoc': demNguoc, 'vong-quay': vongQuay,
     'nam-sinh': function (g) {
-      dung(g, oNgay('n', 'Ngày sinh dương lịch', { d: 15, m: 6, y: C.NAM_SINH }), function (f, kq) {
+      var L = docLk('nam-sinh'); dung(g, oNgay('n', 'Ngày sinh dương lịch', L.sinh || { d: 15, m: 6, y: L.nam || C.NAM_SINH }), function (f, kq) {
         var n = lay(f, 'n'); if (!n || cach(n) > 0) { kq.innerHTML = n ? '<p class="loi-nhap">Ngày sinh nằm sau hôm nay. Bạn xem lại năm.</p>' : SAI; return ''; }
         var t = C.tuoi(n, H), m = MAU_MENH[t.menh.hanh], c = C.cungSao(n.d, n.m, n.y);
         kq.innerHTML = '<div class="co-tranh">' + anhCon(t.am.y, 132) + '<div><p class="kq-lon">Tuổi ' + t.canChi + '</p><p>' + t.tuoi + ' tuổi dương, <b>' + t.mu + ' tuổi mụ</b>. Mệnh ' + t.menh.hanh + ', nạp âm ' + t.menh.ten + '.</p></div></div>' + (t.lechNam ? '<p class="ghi-chu">Bạn sinh trước Tết ' + n.y + ' nên tính theo năm âm lịch ' + t.am.y + '. Nhiều bảng tra chỉ hỏi năm dương và báo nhầm thành ' + XN.canChiNam(n.y) + '.</p>' : '') +
-          hang([['Ngày sinh', du(n)], ['Âm lịch', tenAm(t.am) + ' năm ' + t.canChi], ['Màu cùng hành', oMau(m[0])], ['Màu tương sinh', oMau(m[1])], ['Đã sống', '<b>' + so3(t.song) + '</b> ngày'], ['Ngày thứ ' + so3(t.nghin), du(t.ngayNghin)], ['Sinh nhật tới', t.con ? du(t.sinhNhat) + ', còn ' + t.con + ' ngày' : 'Hôm nay. Chúc mừng bạn!'], ['Sinh nhật âm lịch', t.sinhNhatAm ? du(t.sinhNhatAm) : ''], ['Cung hoàng đạo', '<a href="/p/cung-hoang-dao.html">' + c.ten + (c.giap ? ' hoặc ' + c.giap.ten : '') + '</a>']]);
+          hang([['Ngày sinh', du(n)], ['Âm lịch', tenAm(t.am) + ' năm ' + t.canChi], ['Màu cùng hành', oMau(m[0])], ['Màu tương sinh', oMau(m[1])], ['Đã sống', '<b>' + so3(t.song) + '</b> ngày'], ['Ngày thứ ' + so3(t.nghin), du(t.ngayNghin)], ['Sinh nhật tới', t.con ? du(t.sinhNhat) + ', còn ' + t.con + ' ngày' : 'Hôm nay. Chúc mừng bạn!'], ['Sinh nhật âm lịch', t.sinhNhatAm ? du(t.sinhNhatAm) : ''], ['Cung hoàng đạo', '<a href="/p/cung-hoang-dao.html' + C.vietLk('cung-sao', { sinh: n }) + '">' + c.ten + (c.giap ? ' hoặc ' + c.giap.ten : '') + '</a>']]);
         return 'Sinh ' + ngan(n) + ': tuổi ' + t.canChi + ', mệnh ' + t.menh.hanh + ' (' + t.menh.ten + '), ' + t.tuoi + ' tuổi dương, ' + t.mu + ' tuổi mụ, đã sống ' + so3(t.song) + ' ngày.';
-      });
+      }, '', function (f) { return C.vietLk('nam-sinh', { sinh: lay(f, 'n') }); });
     },
     'dem-ngay': function (g) {
-      var kieu = 'k', r, KT = [['ngay', 'ngày'], ['tuan', 'tuần'], ['thang', 'tháng'], ['lam', 'ngày làm việc']];
-      r = dung(g, '<div class="rong">' + tab([['k', 'Khoảng cách'], ['c', 'Cộng, trừ'], ['t', 'Tuần thứ mấy']], 'k') + '</div>' + oNgay('a', 'Từ ngày', H) + oNgay('b', 'Đến ngày', tet(H.y + (cach(tet(H.y)) > 0 ? 0 : 1))) + '<label class="kc">Thêm hay lùi<select name="dau"><option value="1">Cộng thêm</option><option value="-1">Lùi lại</option></select></label><label class="kc">Số lượng<input name="n" type="number" inputmode="numeric" min="0" max="36500" value="100"></label><label class="kc">Tính theo<select name="dv">' + chon(KT, 'ngay') + '</select></label>', function (f, kq) {
+      var L = docLk('dem-ngay'), kieu = L.kieu || 'k', r, KT = [['ngay', 'ngày'], ['tuan', 'tuần'], ['thang', 'tháng'], ['lam', 'ngày làm việc']];
+      r = dung(g, '<div class="rong">' + tab([['k', 'Khoảng cách'], ['c', 'Cộng, trừ'], ['t', 'Tuần thứ mấy']], kieu) + '</div>' + oNgay('a', 'Từ ngày', L.tu || H) + oNgay('b', 'Đến ngày', L.den || tet(H.y + (cach(tet(H.y)) > 0 ? 0 : 1))) + '<label class="kc">Thêm hay lùi<select name="dau"><option value="1">Cộng thêm</option><option value="-1"' + (L.them < 0 ? ' selected' : '') + '>Lùi lại</option></select></label><label class="kc">Số lượng<input name="n" type="number" inputmode="numeric" min="0" max="36500" value="' + (L.them === undefined ? 100 : Math.abs(L.them)) + '"></label><label class="kc">Tính theo<select name="dv">' + chon(KT, L.theo || 'ngay') + '</select></label>', function (f, kq) {
         var bs = f.bd.closest('fieldset'); bs.hidden = kieu !== 'k'; $$('.kc', f).forEach(function (o) { o.hidden = kieu !== 'c'; }); $('legend', f).textContent = kieu === 'k' ? 'Từ ngày' : kieu === 'c' ? 'Bắt đầu từ ngày' : 'Ngày cần xem';
         var a = lay(f, 'a'), b = lay(f, 'b'); if (!a || (kieu === 'k' && !b)) { kq.innerHTML = SAI; return ''; }
         if (kieu === 'k') {
@@ -223,7 +226,7 @@
         var w = C.tuanISO(a), nn = XN.hopLe(29, 2, a.y) ? 366 : 365, dt = C.congNgay(a, -((XN.jd(a.d, a.m, a.y)) % 7));
         kq.innerHTML = '<p class="kq-lon">Tuần ' + w.tuan + ' năm ' + w.nam + '</p>' + hang([['Ngày', du(a)], ['Tuần này', ngan(dt) + ' đến ' + ngan(C.congNgay(dt, 6))], ['Ngày thứ', w.thuMay + ' trong năm ' + a.y], ['Còn lại', nn - w.thuMay + ' ngày là hết năm'], ['Âm lịch', tenAm(am(a))]]);
         return du(a) + ' thuộc tuần ' + w.tuan + ' năm ' + w.nam + ', là ngày thứ ' + w.thuMay + ' trong năm.';
-      });
+      }, '', function (f) { return C.vietLk('dem-ngay', { kieu: kieu, tu: lay(f, 'a'), den: kieu === 'k' ? lay(f, 'b') : null, them: kieu === 'c' ? so(f.n.value) * +f.dau.value : null, theo: kieu === 'c' ? f.dv.value : null }); });
       tabs(g, '', function (v) { kieu = v; r.lam(); });
     },
     'hop-tuoi': function (g) {
@@ -273,15 +276,15 @@
       tabs(g, 'k', function (v) { kieu = v; r.lam(); });
     },
     'than-so': function (g) {
-      dung(g, oNgay('n', 'Ngày sinh dương lịch', { d: 15, m: 6, y: C.NAM_SINH }) + '<label class="rong">Xem năm cá nhân của năm<input name="nam" type="number" inputmode="numeric" min="1950" max="2100" value="' + (H.m === 12 ? H.y + 1 : H.y) + '"></label>', function (f, kq) {
+      var L = docLk('than-so'); dung(g, oNgay('n', 'Ngày sinh dương lịch', L.sinh || { d: 15, m: 6, y: C.NAM_SINH }) + '<label class="rong">Xem năm cá nhân của năm<input name="nam" type="number" inputmode="numeric" min="1950" max="2100" value="' + (L.nam || (H.m === 12 ? H.y + 1 : H.y)) + '"></label>', function (f, kq) {
         var n = lay(f, 'n'), nam = so(f.nam.value); if (!n) { kq.innerHTML = SAI; return ''; } if (nam < 1900 || nam > 2100) nam = H.y; var t = C.thanSo(n.d, n.m, n.y), c = C.namCaNhan(n.d, n.m, nam), y = SO_Y[t.so];
         kq.innerHTML = '<div class="ts"><div class="ts-so"><small>Số chủ đạo</small><b>' + t.ten + '</b></div><div><p class="kq-lon">' + y[0] + '</p><p>' + y[1] + '</p></div></div><ol class="ts-buoc">' + t.buoc.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol><h3>Biểu đồ ngày sinh</h3><div class="ts-bd">' + [3, 6, 9, 2, 5, 8, 1, 4, 7].map(function (i) { return '<span' + (t.dem[i] ? ' class="co"' : '') + '>' + (t.dem[i] ? new Array(t.dem[i] + 1).join(i) : i) + '</span>'; }).join('') + '</div><p>' + (t.truc.length ? 'Đủ ba số: ' + t.truc.map(function (x) { return x[1].toLowerCase() + ' (' + x[0].join('-') + ')'; }).join(', ') + '.' : 'Không có trục nào đủ ba số, rất nhiều người như vậy.') + (t.trong.length ? ' Trống cả ba số: ' + t.trong.map(function (x) { return x[1].toLowerCase(); }).join(', ') + '.' : '') + '</p>' + hang([['Năm cá nhân ' + nam, '<b>Số ' + c.so + '.</b> ' + NAM_Y[c.so]], ['Cách cộng', c.buoc.join(', rồi ')]]);
         return 'Sinh ' + ngan(n) + ': số chủ đạo ' + t.ten + ' (' + t.buoc.join(' → ') + '), ' + y[0].toLowerCase() + '. Năm cá nhân ' + nam + ': số ' + c.so + '.';
-      });
+      }, '', function (f) { return C.vietLk('than-so', { sinh: lay(f, 'n'), nam: so(f.nam.value) }); });
     },
     'sim-so': function (g) {
       /* Trong 100 số di động có bao nhiêu số đạt từ n quẻ tốt trở lên, đếm đủ 500 triệu số đầu 03, 05, 07, 08, 09 */
-      var TREN = [100, 98.38, 89.17, 66.94, 37.38, 14.04, 3.12, 0.31], kieu = 'sim', r;
+      var TREN = [100, 98.38, 89.17, 66.94, 37.38, 14.04, 3.12, 0.31], L = docLk('sim-so'), kieu = L.xe && !L.so ? 'xe' : 'sim', r;
       function que(q, dong) { for (var v = '', i = 0; i < 6; i++) { var y = 58 - i * 11 - (i > 2 ? 3 : 0), m = dong === i + 1 ? '#d2391f' : MUC; v += q.hao[i] === '1' ? '<path fill="' + m + '" d="M2 ' + y + 'l54-1 1 7-54 1z"/>' : '<path fill="' + m + '" d="M2 ' + y + 'h22l1 7H2zM34 ' + y + 'l22-1 1 7-22 1z"/>'; } return '<svg class="que" viewBox="0 0 59 68" aria-hidden="true">' + v + '</svg>'; }
       function o(q, nhan, dong) { return '<li>' + que(q, dong) + '<div><small>' + nhan + '</small><b>' + q.ten + '</b>' + moc(q.tot ? 1 : -1, q.tot ? 'Tốt' : 'Xấu') + '<p>' + q.y + '</p></div></li>'; }
       function sd(s) { return s.slice(0, 4) + ' ' + s.slice(4, 7) + ' ' + s.slice(7); }
@@ -308,55 +311,65 @@
         var x = C.xemTen(a, b); if (!x) { kq.innerHTML = '<p class="mo">Bạn điền cả hai ô nhé.</p>'; return ''; } var t = sach(a.trim() + ' ' + b.trim());
         kq.innerHTML = dau(x, t) + hai(x) + cachTinh(quai(na + ' có ' + x.a + ' chữ cái', x.a, nb + ' có ' + x.b + ' chữ cái', x.b, x.tong, x.dong)); return a.trim() + ' ' + b.trim() + ': quẻ chủ ' + x.chu.ten + ', quẻ biến ' + x.bien.ten + '.';
       }
-      r = dung(g, '<div class="rong">' + tab([['sim', 'Số điện thoại'], ['ds', 'Lọc nhiều số'], ['xe', 'Biển số xe'], ['cty', 'Tên công ty'], ['ten', 'Họ tên']], 'sim') + '</div><label class="rong" data-k="sim">Số điện thoại<input class="so-to" name="sim" type="tel" inputmode="tel" maxlength="20" autocomplete="off" value="0912 345 678"></label>' +
+      r = dung(g, '<div class="rong">' + tab([['sim', 'Số điện thoại'], ['ds', 'Lọc nhiều số'], ['xe', 'Biển số xe'], ['cty', 'Tên công ty'], ['ten', 'Họ tên']], kieu) + '</div><label class="rong" data-k="sim">Số điện thoại<input class="so-to" name="sim" type="tel" inputmode="tel" maxlength="20" autocomplete="off" value="' + (L.so ? sd(L.so) : '0912 345 678') + '"></label>' +
         '<label class="rong" data-k="ds" hidden>Danh sách số, mỗi dòng một số<textarea name="ds" rows="6" inputmode="tel" placeholder="0912 345 678&#10;0987 654 321"></textarea></label><label class="tich rong" data-k="ds" hidden><input type="checkbox" name="dep"> Chỉ hiện số đủ 7 quẻ tốt</label>' +
-        '<label class="rong" data-k="xe" hidden>Phần số trên biển, 4 hoặc 5 số<input class="so-to" name="xe" inputmode="numeric" maxlength="7" autocomplete="off" value="123.45"></label>' +
+        '<label class="rong" data-k="xe" hidden>Phần số trên biển, 4 hoặc 5 số<input class="so-to" name="xe" inputmode="numeric" maxlength="7" autocomplete="off" value="' + (L.xe || '123.45') + '"></label>' +
         '<label data-k="cty" hidden>Cụm chữ thứ nhất<input name="c1" maxlength="60" autocomplete="off" placeholder="An Phú"></label><label data-k="cty" hidden>Cụm chữ thứ hai<input name="c2" maxlength="60" autocomplete="off" placeholder="Hưng Thịnh"></label><p class="mo rong" data-k="cty" hidden>Tên có số tiếng chẵn thì chia đôi. Tên lẻ thì cụm đầu ít hơn một tiếng.</p>' +
         '<label data-k="ten" hidden>Họ<input name="t1" maxlength="30" autocomplete="off" placeholder="Nguyễn"></label><label data-k="ten" hidden>Chữ đệm và tên<input name="t2" maxlength="60" autocomplete="off" placeholder="Văn An"></label>', function (f, kq) {
         return kieu === 'ds' ? nhieu(f, kq) : kieu === 'cty' ? ten(f.c1.value, f.c2.value, 'Cụm thứ nhất', 'Cụm thứ hai', kq) : kieu === 'ten' ? ten(f.t1.value, f.t2.value, 'Họ', 'Chữ đệm và tên', kq) : so1(f, kq, kieu === 'xe');
-      });
+      }, '', function (f) { var xe = kieu === 'xe', x = xe || kieu === 'sim' ? C.xemSo((xe ? f.xe : f.sim).value, xe) : null; return x ? C.vietLk('sim-so', xe ? { xe: x.so } : { so: x.so }) : ''; }); if (kieu === 'xe') doi('xe');
       function doi(k) { kieu = k; $$('[data-k]', r.f).forEach(function (x) { x.hidden = x.dataset.k !== k; }); r.lam(); }
       tabs(g, '', doi);
       $('.kq', g).onclick = function (e) { var b = e.target.closest('[data-xem]'); if (!b) return; r.f.sim.value = sd(b.dataset.xem); $('[data-v="sim"]', g).click(); g.scrollIntoView({ block: 'start' }); };
     },
     'cung-sao': function (g) {
-      dung(g, oNgay('n', 'Ngày sinh dương lịch', { d: 15, m: 6, y: C.NAM_SINH }), function (f, kq) {
+      dung(g, oNgay('n', 'Ngày sinh dương lịch', docLk('cung-sao').sinh || { d: 15, m: 6, y: C.NAM_SINH }), function (f, kq) {
         var n = lay(f, 'n'); if (!n) { kq.innerHTML = SAI; return ''; } var s = C.cungSao(n.d, n.m, n.y), a = am(n), p = s.giap;
         kq.innerHTML = '<div class="cs"><div>' + chom(s.so) + '</div><div><p class="kq-lon">' + s.ten + (p ? ' hoặc ' + p.ten : '') + '</p><p>' + (p ? 'Mặt Trời sang cung ' + p.ten + ' vào khoảng <b>' + (p.gio === 24 ? 'nửa đêm' : p.gio + ' giờ') + '</b> ngày này, giờ Việt Nam. Sinh trước lúc đó là ' + s.ten + ', sinh sau là ' + p.ten + '.' : 'Biểu tượng là ' + s.hinh + '. ' + SAO_Y[s.so]) + '</p></div></div>' +
           hang([['Nhóm', s.nhom + (p ? ' hoặc ' + p.nhom : '')], ['Bắt đầu từ tiết', s.khi + (p ? ' hoặc ' + p.khi : '')], ['Con giáp', XN.canChiNam(a.y) + ', mệnh ' + XN.menhNam(a.y).hanh], ['Ngày âm', tenAm(a)]]) + '<div class="co-tranh">' + anhCon(a.y, 104) + '<p>Tây xem sao, ta xem con giáp. Bạn thuộc <b>' + s.ten + '</b> và cầm tinh con <b>' + XN.CHI[(a.y + 8) % 12] + '</b>.</p></div>';
         return 'Sinh ' + ngan(n) + ': cung ' + s.ten + (p ? ' hoặc ' + p.ten : '') + ', tuổi ' + XN.canChiNam(a.y) + '.';
-      });
+      }, '', function (f) { return C.vietLk('cung-sao', { sinh: lay(f, 'n') }); });
+    },
+    /* Can của ngày sinh. Hiện trên trang Mệnh lý khi mở bằng link có ngày sinh, lời giải lấy từ bảng mười thiên can sẵn trong trang. */
+    'nhat-chu': function (g) {
+      dung(g, oNgay('n', 'Ngày sinh dương lịch', docLk('nhat-chu').sinh || { d: 15, m: 6, y: C.NAM_SINH }), function (f, kq) {
+        var n = lay(f, 'n'); if (!n) { kq.innerHTML = SAI; return ''; } var can = XN.ngay(n.d, n.m, n.y).canChi.ngay.split(' ')[0], o = null, a = am(n);
+        $$('.than-bai tr.noi').forEach(function (r) { r.classList.remove('noi'); });
+        $$('.than-bai tr').forEach(function (r) { var c = r.cells; if (!c[0] || c[0].tagName !== 'TD' || c[0].textContent.split(',').map(function (x) { return x.trim(); }).indexOf(can) < 0) return; r.classList.add('noi'); if (!o && /^(Dương|Âm) /.test(c[1].textContent.trim())) o = [c[1].textContent.trim(), c[2].textContent.trim()]; });
+        kq.innerHTML = '<p class="kq-lon">Nhật chủ ' + can + (o ? ', ' + o[0] : '') + '</p>' + (o ? '<p>Sách hay ví như ' + o[1].charAt(0).toLowerCase() + o[1].slice(1) + '. Hàng của can ' + can + ' được tô nền trong các bảng bên dưới.</p>' : '') + hang([['Ngày sinh', du(n)], ['Âm lịch', tenAm(a) + ' năm ' + XN.canChiNam(a.y)], ['Mệnh năm sinh', XN.menhNam(a.y).hanh + ' (' + XN.menhNam(a.y).ten + '), khác với nhật chủ']]) + '<p>Có thêm giờ sinh thì <a href="/p/bat-tu.html">lập lá số Bát Tự</a> để xem đủ bốn trụ.</p>';
+        return 'Sinh ' + ngan(n) + ': nhật chủ ' + can + (o ? ', ' + o[0] + ', ví như ' + o[1].charAt(0).toLowerCase() + o[1].slice(1) : '') + '.';
+      }, '', function (f) { return C.vietLk('nhat-chu', { sinh: lay(f, 'n') }); });
     },
     'huong-nha': function (g) {
       var HG = ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc'];
-      dung(g, '<label>Năm sinh âm lịch<input name="s" type="number" inputmode="numeric" min="1920" max="2040" value="' + C.NAM_SINH + '"></label>' + gioi('g', '') + '<label class="rong">Nhà bạn đang quay về hướng<select name="h"><option value="">Chưa biết</option>' + HG.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label>', function (f, kq) {
+      var L = docLk('huong-nha'); dung(g, '<label>Năm sinh âm lịch<input name="s" type="number" inputmode="numeric" min="1920" max="2040" value="' + (L.sinh || C.NAM_SINH) + '"></label>' + gioi('g', L.gioi ? '1' : '') + '<label class="rong">Nhà bạn đang quay về hướng<select name="h"><option value="">Chưa biết</option>' + HG.map(function (x) { return '<option' + (x === L.huong ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>', function (f, kq) {
         var s = so(f.s.value); if (s < 1920 || s > 2040) { kq.innerHTML = '<p class="loi-nhap">Năm sinh nhận từ 1920 đến 2040.</p>'; return ''; } var c = C.cungPhi(s, !!f.g.value), b = C.batTrach(c), m = {}, h = f.h.value; b.forEach(function (x) { m[x.huong] = x; });
         var v = '<svg class="la-ban" viewBox="-200 -200 400 400" role="img" aria-label="La bàn tám hướng của cung ' + c.ten + '"><path fill="' + MUC + '" d="M0-198C110-197 198-112 197 1S108 198-1 197-198 108-197-2-109-198 0-198z"/>';
         HG.forEach(function (t, i) { var a = (i * 45 - 112.5) * Math.PI / 180, e = a + Math.PI / 4, q = (a + e) / 2, o = m[t], r = 184; v += '<path stroke="' + MUC + '" stroke-width="5" fill="' + (o.tot ? '#2f8f6b' : '#efe9d8') + '" d="M0 0L' + (r * Math.cos(a)).toFixed(1) + ' ' + (r * Math.sin(a)).toFixed(1) + 'A' + r + ' ' + r + ' 0 0 1 ' + (r * Math.cos(e)).toFixed(1) + ' ' + (r * Math.sin(e)).toFixed(1) + 'z"/>' + (t === h ? '<path fill="' + VANG + '" stroke="' + MUC + '" stroke-width="4" d="M' + (178 * Math.cos(q)).toFixed(1) + ' ' + (178 * Math.sin(q)).toFixed(1) + 'm-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0"/>' : '') + '<g text-anchor="middle" fill="' + (o.tot ? '#fff' : MUC) + '"><text class="hg" x="' + (134 * Math.cos(q)).toFixed(1) + '" y="' + (134 * Math.sin(q) - 2).toFixed(1) + '">' + t + '</text><text class="hs" x="' + (134 * Math.cos(q)).toFixed(1) + '" y="' + (134 * Math.sin(q) + 17).toFixed(1) + '">' + o.ten + '</text></g>'; });
         v += '<circle r="54" fill="' + GIAY + '" stroke="' + MUC + '" stroke-width="7"/><path fill="#d2391f" stroke="' + MUC + '" stroke-width="4" stroke-linejoin="round" d="M0-44l11 40H-11z"/><path fill="' + MUC + '" d="M0 44L11 4H-11z"/></svg>'; var tot = b.filter(function (x) { return x.tot; }), xau = b.filter(function (x) { return !x.tot; }), t1 = function (n) { return tot.filter(function (x) { return x.ten === n; })[0].huong; };
         kq.innerHTML = '<div class="hn-kq"><div>' + v + '</div><div><p class="kq-lon">Cung ' + c.ten + ', ' + (c.dong ? 'Đông' : 'Tây') + ' tứ mệnh</p><p>' + (f.g.value ? 'Nữ' : 'Nam') + ' tuổi ' + XN.canChiNam(s) + ', cung ' + c.ten + ' hành ' + c.hanh + '.' + (h ? ' Nhà quay hướng <b>' + h + '</b> gặp ' + m[h].ten + ', ' + (m[h].tot ? 'thuộc nhóm hướng hợp.' : 'thuộc nhóm nên tránh. Nhà đã xây rồi thì xem phần bếp và giường bên dưới, dễ xoay hơn xoay nhà.') : '') + '</p>' + hang([['Hướng hợp', tot.map(function (x) { return x.huong; }).join(', ')], ['Nên tránh', xau.map(function (x) { return x.huong; }).join(', ')], ['Cửa chính', 'Ưu tiên ' + t1('Sinh Khí') + ', rồi ' + t1('Diên Niên')], ['Bàn thờ nhìn ra', t1('Phục Vị') + ' hoặc ' + t1('Thiên Y')], ['Đầu giường', 'Quay về ' + t1('Thiên Y') + ' hoặc ' + t1('Phục Vị')], ['Bếp', 'Lưng bếp ở phía nên tránh, mặt bếp nhìn về ' + t1('Sinh Khí') + ' hoặc ' + t1('Thiên Y')]]) + '</div></div>' + bang(['Hướng', 'Gọi là', 'Sách ghi'], b.map(function (x) { return ['<b>' + x.huong + '</b>', moc(x.tot ? 1 : -1, x.ten), hoa(x.y)]; }));
         return (f.g.value ? 'Nữ ' : 'Nam ') + s + ' ' + XN.canChiNam(s) + ': cung ' + c.ten + ', hướng hợp ' + tot.map(function (x) { return x.huong + ' (' + x.ten + ')'; }).join(', ') + '; nên tránh ' + xau.map(function (x) { return x.huong; }).join(', ') + '.';
-      });
+      }, '', function (f) { return C.vietLk('huong-nha', { sinh: so(f.s.value), gioi: !!f.g.value, huong: f.h.value }); });
     },
     'ngay-gio': function (g) {
-      var r, kq0, n0 = { d: 1, m: 3, y: H.y }; if (cach(n0) > 0) n0.y--;
-      r = dung(g, '<label class="rong">Bạn nhớ ngày mất theo<select name="k"><option value="d">Dương lịch</option><option value="a">Âm lịch</option></select></label>' + oNgay('n', 'Ngày mất', n0) + '<label class="tich rong"><input type="checkbox" name="nh"> Tháng nhuận</label><label class="rong">Tên hoặc vai vế, để ghi vào lịch<input name="ten" maxlength="40" placeholder="Ông nội" autocomplete="off"></label>', function (f, kq) {
+      var L = docLk('ngay-gio'), r, kq0, n0 = { d: 1, m: 3, y: H.y }; if (cach(n0) > 0) n0.y--; if (L.mat) n0 = L.mat;
+      r = dung(g, '<label class="rong">Bạn nhớ ngày mất theo<select name="k"><option value="d">Dương lịch</option><option value="a"' + (L.lich ? ' selected' : '') + '>Âm lịch</option></select></label>' + oNgay('n', 'Ngày mất', n0) + '<label class="tich rong"><input type="checkbox" name="nh"' + (L.nhuan ? ' checked' : '') + '> Tháng nhuận</label><label class="rong">Tên hoặc vai vế, để ghi vào lịch<input name="ten" maxlength="40" placeholder="Ông nội" autocomplete="off"></label>', function (f, kq) {
         var a = f.k.value === 'a', x = { d: so(f.nd.value), m: so(f.nm.value), y: so(f.ny.value) }, n; f.nh.parentNode.hidden = !a; n = a ? (x.y >= 1900 && x.y <= 2090 ? XN.sangDuong(x.d, x.m, x.y, f.nh.checked) : null) : lay(f, 'n');
         if (!n || n.y > 2090) { kq0 = null; kq.innerHTML = '<p class="loi-nhap">' + (a ? 'Lịch âm năm này không có ngày đó' + (f.nh.checked ? ' trong tháng nhuận' : '') + '. Bạn xem lại ngày, tháng.' : 'Ngày này không có thật. Bạn xem lại ba ô ở trên.') + '</p>'; return ''; }
         var m = C.mocGio(n, 10), ke = m.gio.filter(function (z) { return cach(z.ngay) >= 0; })[0], ten = f.ten.value.trim(); kq0 = { m: m, ten: ten };
         function d2(z) { return '<b>' + du(z) + '</b><br><small>' + noi(cach(z)) + '</small>'; }
         kq.innerHTML = '<p>Mất ngày ' + du(n) + ', tức ' + tenAm(m.am) + ' năm ' + XN.canChiNam(m.am.y) + '.</p>' + (ke ? '<p class="kq-lon">' + ke.ten + ': ' + du(ke.ngay) + '</p>' : '') + hang([['49 ngày', d2(m.n49)], ['100 ngày', d2(m.n100)]].concat(m.gio.slice(0, 2).map(function (z) { return [z.ten, d2(z.ngay)]; }))) + (m.am.nhuan ? '<p class="ghi-chu">Người mất vào tháng nhuận thì các năm sau làm giỗ ở tháng thường cùng tên.</p>' : '') + (m.gio.some(function (z) { return z.lui; }) ? '<p class="ghi-chu">Năm nào tháng ' + m.am.m + ' chỉ có 29 ngày thì giỗ vào ngày 29.</p>' : '') + '<h3>Giỗ mười năm</h3>' + bang(['Lễ', 'Ngày giỗ chính', 'Hôm trước, cúng tiên thường'], m.gio.map(function (z) { return [z.ten, du(z.ngay), du(z.truoc)]; })) + '<details><summary>Các tuần thất, bảy ngày một lần</summary>' + bang(['Tuần', 'Ngày'], m.tuan.map(function (z) { return ['Tuần thứ ' + z.thu, du(z.ngay)]; })) + '</details>';
         return (ten ? ten + ', ' : '') + 'mất ' + ngan(n) + ' (' + tenAm(m.am) + ' ' + XN.canChiNam(m.am.y) + '). 49 ngày: ' + ngan(m.n49) + '. 100 ngày: ' + ngan(m.n100) + '. ' + m.gio.map(function (z) { return z.ten + ': ' + ngan(z.ngay); }).join('. ') + '.';
-      }, nut + ' chinh" data-ics>Lưu vào lịch điện thoại</button>');
+      }, nut + ' chinh" data-ics>Lưu vào lịch điện thoại</button>', function (f) { var a = f.k.value === 'a'; return C.vietLk('ngay-gio', { mat: { d: so(f.nd.value), m: so(f.nm.value), y: so(f.ny.value) }, lich: a ? 'am' : '', nhuan: a && f.nh.checked ? '1' : '' }); });
       $('[data-ics]', g).onclick = function () { if (!kq0) return; var t = kq0.ten ? ' ' + kq0.ten : '', m = kq0.m; taiTep('ngay-gio.ics', 'text/calendar', C.ics([{ ngay: m.n49, ten: 'Lễ 49 ngày' + t }, { ngay: m.n100, ten: 'Lễ 100 ngày' + t }].concat(m.gio.map(function (z) { return { ngay: z.ngay, ten: z.ten + t, ta: 'Âm lịch ' + tenAm(m.am) }; })), 'Ngày giỗ' + t)); };
     },
     'day-thang': function (g) {
-      var kq0; dung(g, oNgay('n', 'Ngày sinh của bé, dương lịch', C.congNgay(H, -10)) + '<label>Bé là<select name="g"><option value="">Bé trai</option><option value="1">Bé gái</option></select></label><label>Lệ nhà bạn<select name="l"><option value="lui">Gái lùi hai, trai lùi một</option><option value="troi">Trai trồi một, gái sụt hai</option><option value="dung">Đúng ngày âm lịch</option><option value="duong">Đúng ngày dương lịch</option></select></label>', function (f, kq) {
+      var kq0, L = docLk('day-thang'); dung(g, oNgay('n', 'Ngày sinh của bé, dương lịch', L.sinh || C.congNgay(H, -10)) + '<label>Bé là<select name="g"><option value="">Bé trai</option><option value="1"' + (L.gioi ? ' selected' : '') + '>Bé gái</option></select></label><label>Lệ nhà bạn<select name="l">' + chon([['lui', 'Gái lùi hai, trai lùi một'], ['troi', 'Trai trồi một, gái sụt hai'], ['dung', 'Đúng ngày âm lịch'], ['duong', 'Đúng ngày dương lịch']], L.le || 'lui') + '</select></label>', function (f, kq) {
         var n = lay(f, 'n'); if (!n) { kq.innerHTML = SAI; return ''; } var gai = !!f.g.value, r = C.dayThang(n, gai, f.l.value); kq0 = r;
         function o(t, z, y) { return '<li><b>' + t + '</b><span class="dt-ng">' + du(z) + '</span><small>Âm lịch ' + tenAm(am(z)) + '. ' + noi(cach(z)) + '.' + (y ? ' ' + y : '') + '</small></li>'; }
         kq.innerHTML = '<p>Bé sinh ' + du(n) + ', âm lịch ' + tenAm(r.am) + ' năm ' + XN.canChiNam(r.am.y) + '.</p><ul class="dt">' + o('Đầy cữ', r.cu, gai ? 'Bé gái tính 9 ngày.' : 'Bé trai tính 7 ngày.') + o('Đầy tháng', r.thang) + o('Thôi nôi', r.nam) + '</ul>' + (r.lui ? '<p class="ghi-chu">Tháng cần tính chỉ có 29 ngày nên trang lấy ngày cuối tháng rồi mới lùi hay trồi theo lệ.</p>' : '');
         return 'Bé sinh ' + ngan(n) + ' (' + tenAm(r.am) + ' âm). Đầy cữ ' + ngan(r.cu) + ', đầy tháng ' + ngan(r.thang) + ', thôi nôi ' + ngan(r.nam) + '.';
-      }, nut + '" data-ics>Lưu vào lịch điện thoại</button>');
+      }, nut + '" data-ics>Lưu vào lịch điện thoại</button>', function (f) { return C.vietLk('day-thang', { sinh: lay(f, 'n'), gioi: !!f.g.value, le: f.l.value }); });
       var c = d.createElement('div'); c.className = 'dt-do'; c.innerHTML = '<h3>Danh sách đồ cúng, bấm để đánh dấu</h3><div class="dt-cot">' + [['mam', 'Đầy tháng'], ['nam', 'Thôi nôi']].map(function (k) { return '<fieldset><legend>' + k[1] + '</legend>' + DO_CUNG[k[0]].map(function (x) { return '<label class="tich"><input type="checkbox">' + x[0] + (x[1] ? '' : ' <small>(tùy nhà)</small>') + '</label>'; }).join('') + '</fieldset>'; }).join('') + '</div>'; g.appendChild(c);
       $('[data-ics]', g).onclick = function () { if (kq0) taiTep('day-thang-thoi-noi.ics', 'text/calendar', C.ics([{ ngay: kq0.thang, ten: 'Cúng đầy tháng cho bé' }, { ngay: kq0.nam, ten: 'Cúng thôi nôi cho bé' }], 'Đầy tháng, thôi nôi')); };
     }

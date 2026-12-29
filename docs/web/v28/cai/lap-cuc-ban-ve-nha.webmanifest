@@ -1,0 +1,43 @@
+{
+ "id": "https://www.lichxua.com/p/lap-cuc-ban-ve-nha.html",
+ "start_url": "https://www.lichxua.com/p/lap-cuc-ban-ve-nha.html",
+ "scope": "https://www.lichxua.com/p/lap-cuc-ban-ve-nha.html",
+ "name": "La bàn trên bản vẽ | Lịch Xưa",
+ "short_name": "La bàn nhà",
+ "description": "Đặt tâm, chia 24 sơn",
+ "lang": "vi",
+ "dir": "ltr",
+ "display": "standalone",
+ "theme_color": "#f3b61f",
+ "background_color": "#f3f4ee",
+ "categories": [
+  "lifestyle",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "https://cdn.lichxua.com/web/v28/cai/lap-cuc-ban-ve-nha-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "https://cdn.lichxua.com/web/v28/cai/lap-cuc-ban-ve-nha-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "https://cdn.lichxua.com/web/v28/cai/lap-cuc-ban-ve-nha-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "https://cdn.lichxua.com/web/v28/cai/lap-cuc-ban-ve-nha-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

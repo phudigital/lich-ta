@@ -237,8 +237,55 @@ XN.cc = (function (X) {
   }
   function linkTuoi(x) { return '?sinh1=' + x.sinh1 + '&sinh2=' + x.sinh2 + (x.viec === 'cuoi' ? '&gioi1=' + (x.nu1 ? 'nu' : 'nam') + '&gioi2=' + (x.nu2 ? 'nu' : 'nam') : '') + '&viec=' + x.viec; }
 
+  /* Link của các công cụ còn lại: mỗi công cụ khai đủ ô cần nhớ, docLk đọc và kiểm từng ô (ô sai thì bỏ), vietLk viết lại. Web và bot Telegram dùng chung.
+     Dấu ? cho năm sinh, ngày xem. Dấu # cho ngày sinh đủ, ngày mất, số điện thoại: phần sau # nằm lại trên máy người xem, không gửi lên máy chủ. */
+  function so2(n) { return (n < 10 ? '0' : '') + n; }
+  function oNam(a, b) { return { doc: function (v) { return trongKhoang(v, a, b); }, viet: String }; }
+  function oChon(ds) { return { doc: function (v) { return ds.indexOf(v) >= 0 ? v : null; }, viet: String }; }
+  function oTen(m) { return { doc: function (v) { return Object.prototype.hasOwnProperty.call(m, v) ? m[v] : null; }, viet: function (x) { return Object.keys(m).filter(function (k) { return m[k] === x; })[0] || ''; } }; }
+  function oMau(re) { return { doc: function (v) { return re.test(v) ? v : null; }, viet: String }; }
+  function oSo(a, b) { return { doc: function (v) { return /^-?\d{1,5}(\.\d)?$/.test(v) && +v >= a && +v <= b ? +v : null; }, viet: String }; }
+  /* am: ngày âm lịch, chỉ xét khoảng số vì tháng 2 âm có ngày 30 */
+  function oNgay(am) {
+    return { doc: function (v) {
+      var a = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(v), b = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v), n = a ? { d: +a[1], m: +a[2], y: +a[3] } : b ? { d: +b[3], m: +b[2], y: +b[1] } : null;
+      return n && n.y >= 1900 && n.y <= 2100 && (am ? n.d >= 1 && n.d <= 31 && n.m >= 1 && n.m <= 12 : XN.hopLe(n.d, n.m, n.y)) ? n : null;
+    }, viet: function (n, dau) { return dau === '#' ? n.y + '-' + so2(n.m) + '-' + so2(n.d) : n.d + '-' + n.m + '-' + n.y; } };
+  }
+  var GIOI = { doc: function (v) { return v === 'nu' ? true : v === 'nam' ? false : null; }, viet: function (x) { return x ? 'nu' : 'nam'; } }, NGAY = oNgay(), CO = oChon(['1']), AM = oChon(['am']),
+    THANG = { doc: function (v) { return docLinkNgay({ thang: v }).thang; }, viet: function (t) { return t.m + '-' + t.y; } };
+  var LK = {
+    'lich-thang': ['?', { thang: THANG, hanh: oTen({ kim: 'Kim', moc: 'Mộc', thuy: 'Thủy', hoa: 'Hỏa', tho: 'Thổ' }), loai: oTen({ tot: 'good', 'can-nhac': 'mixed', 'chua-tot': 'bad' }) }],
+    'doi-ngay': ['?', { ngay: oNgay(1), lich: AM, nhuan: CO }],
+    'gio-hoang-dao': ['?', { ngay: NGAY }],
+    'xong-dat': ['?', { sinh: oNam(1930, 2010) }],
+    'sao-han': ['?', { sinh: oNam(1930, 2050), gioi: GIOI, nam: oNam(2024, 2050) }],
+    'lo-ban': ['?', { cm: oSo(2, 2000) }],
+    'huong-nha': ['?', { sinh: oNam(1920, 2040), gioi: GIOI, huong: oTen({ bac: 'Bắc', 'dong-bac': 'Đông Bắc', dong: 'Đông', 'dong-nam': 'Đông Nam', nam: 'Nam', 'tay-nam': 'Tây Nam', tay: 'Tây', 'tay-bac': 'Tây Bắc' }) }],
+    'dem-ngay': ['?', { kieu: oChon(['k', 'c', 't']), tu: NGAY, den: NGAY, them: oSo(-36500, 36500), theo: oChon(['ngay', 'tuan', 'thang', 'lam']) }],
+    'xin-chu': ['?', { kieu: oChon(['chu', 'doi', 'thiep']), chu: oMau(/^[A-Za-zÀ-ỹ ]{1,14}$/), doi: oChon(['0', '1', '2', '3']), giay: oChon(['do', 'vang', 'diep']), hinh: oChon(['banh-chung', 'canh-dao-lo', 'den-long', 'phong-bao', 'ca-chep', 'khong']) }],
+    'nam-sinh': ['#', { sinh: NGAY, nam: oNam(1900, 2100) }],
+    'than-so': ['#', { sinh: NGAY, nam: oNam(1900, 2100) }],
+    'cung-sao': ['#', { sinh: NGAY }],
+    'nhat-chu': ['#', { sinh: NGAY }],
+    'ngay-gio': ['#', { mat: oNgay(1), lich: AM, nhuan: CO }],
+    'day-thang': ['#', { sinh: NGAY, gioi: GIOI, le: oChon(['lui', 'troi', 'dung', 'duong']) }],
+    'sim-so': ['#', { so: oMau(/^\d{9,11}$/), xe: oMau(/^\d{4,5}$/) }]
+  };
+  /* noi: location, hoặc thứ gì có search và hash. Trả đối tượng chỉ gồm các ô đọc được; link không có gì dùng được thì là {} */
+  function docLk(ten, noi) {
+    var k = LK[ten], r = {}, s = String((k[0] === '#' ? noi.hash : noi.search) || '').slice(1);
+    s.split('&').forEach(function (p) { var i = p.indexOf('='), o = k[1][p.slice(0, i)], v; if (i < 1 || !Object.prototype.hasOwnProperty.call(k[1], p.slice(0, i))) return; try { v = o.doc(decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' ')).normalize('NFC')); } catch (e) { v = null; } if (v !== null) r[p.slice(0, i)] = v; });
+    return r;
+  }
+  /* Ô null, undefined hay chuỗi rỗng thì không ghi vào link. Không còn ô nào thì trả '' */
+  function vietLk(ten, x) {
+    var k = LK[ten], a = Object.keys(k[1]).filter(function (o) { return x[o] !== null && x[o] !== undefined && x[o] !== ''; }).map(function (o) { return [o, encodeURIComponent(k[1][o].viet(x[o], k[0]))]; }).filter(function (p) { return p[1]; });
+    return a.length ? k[0] + a.map(function (p) { return p.join('='); }).join('&') : '';
+  }
+
   /* Năm sinh điền sẵn ở mọi công cụ hỏi năm sinh. Đổi một chỗ này là đủ. */
   var NAM_SINH = 1999;
 
-  return { NAM_SINH: NAM_SINH, CUNG: CUNG, SAO: SAO, TRUNG_KHI: TRUNG_KHI, LO_BAN: LO_BAN, cungPhi: cungPhi, batTrach: batTrach, hopCung: hopCung, loBan: loBan, soDep: soDep, thanSo: thanSo, namCaNhan: namCaNhan, cungSao: cungSao, amNam: amNam, mocGio: mocGio, dayThang: dayThang, ngayLe: ngayLe, khoang: khoang, congNgay: congNgay, congThang: congThang, congLam: congLam, tuanISO: tuanISO, hopTuoi: hopTuoi, namSinhCon: namSinhCon, tuoi: tuoi, ics: ics, lapQue: lapQue, xemSo: xemSo, xemTen: xemTen, docLinkNgay: docLinkNgay, linkNgay: linkNgay, docLinkViec: docLinkViec, linkViec: linkViec, docLinkTuoi: docLinkTuoi, linkTuoi: linkTuoi };
+  return { NAM_SINH: NAM_SINH, CUNG: CUNG, SAO: SAO, TRUNG_KHI: TRUNG_KHI, LO_BAN: LO_BAN, cungPhi: cungPhi, batTrach: batTrach, hopCung: hopCung, loBan: loBan, soDep: soDep, thanSo: thanSo, namCaNhan: namCaNhan, cungSao: cungSao, amNam: amNam, mocGio: mocGio, dayThang: dayThang, ngayLe: ngayLe, khoang: khoang, congNgay: congNgay, congThang: congThang, congLam: congLam, tuanISO: tuanISO, hopTuoi: hopTuoi, namSinhCon: namSinhCon, tuoi: tuoi, ics: ics, lapQue: lapQue, xemSo: xemSo, xemTen: xemTen, docLinkNgay: docLinkNgay, linkNgay: linkNgay, docLinkViec: docLinkViec, linkViec: linkViec, docLinkTuoi: docLinkTuoi, linkTuoi: linkTuoi, docLk: docLk, vietLk: vietLk, LK: LK };
 })(XN);
