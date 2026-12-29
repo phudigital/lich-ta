@@ -5,7 +5,7 @@
     function loi() { g.innerHTML = '<div class="ghi-chu"><p>Chưa tải được công cụ. Bạn xem lại mạng rồi thử lại.</p>' + nut + ' chinh">Tải lại</button></div>'; $('.nut', g).onclick = function () { location.reload(); }; }
     g.innerHTML = '<p class="mo" role="status">Ông Đồ đang mài mực, bạn chờ một chút…</p>'; g.style.minHeight = '70vh';
     if (!window.XNUI) {
-      window.XNUI = { d: d, H: H, nut: nut, GOC: GOC, $: $, $$: $$, hai: hai, so: so, ngan: ngan, hoa: hoa, chep: chep, ic: ic, canh: canh, napCu: napCu, anhCon: anhCon, sach: sach, du: du, chon: chon, oNgay: oNgay, lay: lay, dat: dat, SAI: SAI, hang: hang, bang: bang, moc: moc, taiTep: taiTep, tab: tab, tabs: tabs, napAnh: napAnh, cho: [], bo: {} };
+      window.XNUI = { d: d, H: H, nut: nut, GOC: GOC, TRANG: TRANG, $: $, $$: $$, hai: hai, so: so, ngan: ngan, hoa: hoa, chep: chep, ic: ic, canh: canh, napCu: napCu, anhCon: anhCon, sach: sach, du: du, chon: chon, oNgay: oNgay, lay: lay, dat: dat, SAI: SAI, hang: hang, bang: bang, moc: moc, taiTep: taiTep, tab: tab, tabs: tabs, napAnh: napAnh, cho: [], bo: {} };
     }
     XNUI.cho.push([ten, g]);
     function xa() { XNUI.cho = XNUI.cho.filter(function (x) { if (!XNUI.dung || !XNUI.dung[x[0]]) return true; XNUI.dung[x[0]](x[1]); x[1].style.minHeight = ''; }); }

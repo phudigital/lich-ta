@@ -4,6 +4,8 @@
   var d = document, H = XN.homNay(), Q = {}, nut = '<button type="button" class="nut';
   /* Hình nằm cạnh tệp này: tranh/*.svg (con giáp) và cu-do/*.svg (cụ đồ). CU là các hình cụ đã có, BAI là dáng riêng của từng bài (dáng đầu bài, dáng ô lời), dung.mjs điền; hình chưa có thì chỗ đó giữ cuốn sách. */
   var GOC = d.currentScript ? d.currentScript.src.replace(/[^\/]*$/, '') : '/', CU = [/*CU*/], BAI = {/*BAI*/};
+  /* Ứng dụng (app.lichxua.com, cong-cu/dung-app.mjs) có lớp ung-dung ở thẻ html: bỏ phần khung blog. TRANG là địa chỉ để chép và chia sẻ, trong ứng dụng thì trỏ về trang trên web. */
+  var APP = d.documentElement.classList.contains('ung-dung'), TRANG = d.documentElement.getAttribute('data-www') || location.href.split(/[?#]/)[0];
   var CON = ['chuot', 'trau', 'ho', 'meo', 'rong', 'ran', 'ngua', 'de', 'khi', 'ga', 'cho', 'lon'], kho = {};
   location.search.slice(1).split('&').forEach(function (p) { var i = p.indexOf('='); if (i > 0) Q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' ')); });
   function $(s, g) { return (g || d).querySelector(s); }
@@ -29,7 +31,7 @@
     if (XN.cc.LK[ten][0] === '#') window.addEventListener('hashchange', function () { if (Object.keys(XN.cc.docLk(ten, location)).length) location.reload(); });
     return XN.cc.docLk(ten, location);
   }
-  function duongLk(ten, x) { return location.href.split(/[?#]/)[0] + XN.cc.vietLk(ten, x); }
+  function duongLk(ten, x) { return TRANG + XN.cc.vietLk(ten, x); }
   function nutLk(ten, lay, sau) { var h = d.createElement('div'); h.className = 'hang cc-nut'; h.innerHTML = nut + '" data-lk>Chép link kết quả</button>'; sau.parentNode.insertBefore(h, sau.nextSibling); $('button', h).onclick = function () { chep(this, duongLk(ten, lay())); }; }
   var danhGia = XN.danhGia;
   /* Lời nói ngày so với mệnh người xem: x có qh, hanh (của ngày), menh (của người) */
@@ -155,7 +157,7 @@
     }
     return '<div class="doi">' + tam('nen', 'hop', 'Nên làm', g.kh, g.hop, 'Không có việc nào nổi bật hơn cả.') +
       tam('ky', 'tranh', 'Nên tránh', g.kk, g.ky, 'Không có việc nào phải kiêng riêng.') + '</div>' +
-      '<details class="gap"><summary><img src="' + GOC + 'tranh/' + CON[n.chi] + '.svg" alt="" width="64" height="51"><b>Chi tiết ngày ' + n.canChi.ngay + '</b><span class="gap-mo"></span><span class="bon">' +
+      '<details class="gap"' + (APP ? ' open' : '') + '><summary><img src="' + GOC + 'tranh/' + CON[n.chi] + '.svg" alt="" width="64" height="51"><b>Chi tiết ngày ' + n.canChi.ngay + '</b><span class="gap-mo"></span><span class="bon">' +
       bon.map(function (x) { return '<span><small>' + x[0] + '</small>' + x[1] + '</span>'; }).join('') + '</span></summary><dl class="ct8">' +
       [['loai-ngay', 'Loại ngày', (n.hoangDao ? 'Hoàng đạo' : 'Hắc đạo') + ' (' + n.than + ')'], ['truc', 'Trực', n.truc], ['sao', 'Sao', n.sao + ' (' + { good: 'tốt', bad: 'xấu', mixed: 'tốt xấu tùy việc' }[n.saoLoai] + '). ' + n.saoY],
         ['ngay-ky', 'Ngày kỵ', n.ky.length ? n.ky.map(function (k) { return '<b>' + k.ten + '</b>: tránh ' + k.tranh.join(', '); }).join('<br>') : 'Không phạm ngày kỵ nào trong bảng'],
@@ -308,7 +310,7 @@
       function ve(dau) {
         var n = XN.ngay(c.d, c.m, c.y), k = cach(c);
         $('.hn-cau', g).innerHTML = '<b>' + noi(k) + '</b>: ' + n.thu + ', ' + ngan(n) + ', ' + tenAm(n.al) + ' năm ' + n.canChi.nam + '.';
-        $('[data-to]', g).innerHTML = toLich(n); napTranh(g); napCu(g); canhLang(soMau(danhGia(n))); dai.chon(c); var o = $('[data-ct]', g), mo = $$('details', o).map(function (x) { return x.open; }); o.innerHTML = chiTiet(n); $$('details', o).forEach(function (x, i) { x.open = !!mo[i]; }); $('input[type=date]', g).value = iso(c);
+        $('[data-to]', g).innerHTML = toLich(n); napTranh(g); napCu(g); canhLang(soMau(danhGia(n))); dai.chon(c); var o = $('[data-ct]', g), mo = $$('details', o).map(function (x) { return x.open; }); o.innerHTML = chiTiet(n); $$('details', o).forEach(function (x, i) { if (mo.length) x.open = mo[i]; }); $('input[type=date]', g).value = iso(c);
         d.documentElement.setAttribute('data-hanh', n.hanh);
         if (!dau) try { history.replaceState(null, '', k === 0 ? location.pathname : lk(c)); } catch (e) {}
       }
@@ -408,7 +410,7 @@
           (duoc.length ? '<details' + (nen.length ? '' : ' open') + '><summary>' + duoc.length + ' ngày dùng được</summary><ol class="ds">' + duoc.map(the).join('') + '</ol></details>' : '');
       }
       f.onchange = tinh; f.oninput = function (e) { if (e.target.name === 's' && (e.target.value.length === 4 || !e.target.value)) tinh(); }; f.onsubmit = function (e) { e.preventDefault(); tinh(); };
-      $('[data-lk]', g).onclick = function () { var a = tuIso(f.a.value), s = so(f.s.value); chep(this, location.href.split(/[?#]/)[0] + XN.cc.linkViec({ viec: f.v.value, sinh: s >= 1920 && s <= 2030 ? s : 0, tu: a && cach(a) !== 0 ? a : null, trong: +f.k.value })); }; tinh();
+      $('[data-lk]', g).onclick = function () { var a = tuIso(f.a.value), s = so(f.s.value); chep(this, TRANG + XN.cc.linkViec({ viec: f.v.value, sinh: s >= 1920 && s <= 2030 ? s : 0, tu: a && cach(a) !== 0 ? a : null, trong: +f.k.value })); }; tinh();
     },
     'dem-tet': function (g) {
       var y = XN.sangAm(H.d, H.m, H.y).y + 1, t = XN.sangDuong(1, 1, y); if (+g.dataset.nam) { var tn = XN.sangDuong(1, 1, +g.dataset.nam); if (cach(tn) >= 0) { t = tn; y = +g.dataset.nam; } }
@@ -473,6 +475,13 @@
   }
 
 /*CONG_CU_THEM*/
+  /* Phần chỉ có trên blog: bài viết, chân trang, trang chủ, dãy nút nhanh */
+  function khungBlog() {
+    loiCu(); quanhLang(); napCu(d); try { chanTrang(); } catch (e) { if (window.console) console.error('chan-trang', e); } try { trangChu(); } catch (e) { if (window.console) console.error('trang-chu', e); }
+    try { bangMuc(); } catch (e) { if (window.console) console.error('bang-muc', e); }
+    try { docBai(); } catch (e) { if (window.console) console.error('doc-bai', e); }
+    try { manHinh(); } catch (e) { if (window.console) console.error('man-hinh', e); }
+  }
   function chay() {
     duongCu();
     /* Trang Mệnh lý mở bằng link có ngày sinh (#sinh=…): đặt ô "Nhật chủ của bạn" lên đầu bài */
@@ -480,10 +489,7 @@
     if (!d.documentElement.getAttribute('data-hanh')) d.documentElement.setAttribute('data-hanh', XN.ngay(H.d, H.m, H.y).hanh);
     $$('[data-xn]').forEach(function (g) { var k = KHOI[g.dataset.xn]; if (k) try { k(g); g.classList.add('xong'); } catch (e) { if (window.console) console.error(g.dataset.xn, e); } });
     $$('[data-tu]').forEach(function (e) { if (e.dataset.tu <= H.y + '-' + ('0' + H.m).slice(-2) + '-' + ('0' + H.d).slice(-2)) e.hidden = false; }); // ô trên kệ hiện từ ngày trang đã lên
-    $$('.khan').forEach(khan); loiCu(); quanhLang(); napCu(d); try { chanTrang(); } catch (e) { if (window.console) console.error('chan-trang', e); } try { trangChu(); } catch (e) { if (window.console) console.error('trang-chu', e); }
-    try { manHinh(); } catch (e) { if (window.console) console.error('man-hinh', e); }
-    try { bangMuc(); } catch (e) { if (window.console) console.error('bang-muc', e); }
-    try { docBai(); } catch (e) { if (window.console) console.error('doc-bai', e); }
+    $$('.khan').forEach(khan); if (APP) { napCu(d); caiApp(); } else khungBlog();
     $$('[data-nay]').forEach(function (e) { var n = XN.ngay(H.d, H.m, H.y); e.innerHTML = '<b>' + n.thu + ' ' + n.d + '/' + n.m + '</b>, âm lịch ' + n.al.d + '/' + n.al.m + ', ngày ' + n.canChi.ngay; });
     var mn = $('.nut-menu'), nv = $('.dieu-huong'); if (mn && nv) mn.onclick = function () { var m = nv.classList.toggle('mo'); mn.setAttribute('aria-expanded', m); };
     $$('.nut-chep-lk').forEach(function (b) { b.onclick = function () { chep(b, b.dataset.url || location.href); }; });

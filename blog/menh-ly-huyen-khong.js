@@ -244,7 +244,7 @@
       function du() { return { van: S.van, toa: S.toa, do: S.do, thay: S.thay, phong: Object.assign({}, S.phong), ghi: S.ghi || '' }; }
       function tuBam() { var m = /#nha=(\d),(\d+),([01])(?:,([\d.]+))?/.exec(location.hash); if (!m) return null; var v = +m[1], t = +m[2], x = m[4] === undefined ? null : +m[4]; return v >= 1 && v <= 9 && t < 24 && (x === null || x < 360) ? { van: v, toa: t, thay: m[3] === '1', do: x, phong: {} } : null; }
       window.addEventListener('hashchange', function () { if (tuBam()) location.reload(); });
-      function duong() { return location.href.split('#')[0] + '#nha=' + [S.van, S.toa, S.thay ? 1 : 0].concat(S.do === null ? [] : [Math.round(S.do * 10) / 10]).join(','); }
+      function duong() { return U.TRANG + '#nha=' + [S.van, S.toa, S.thay ? 1 : 0].concat(S.do === null ? [] : [Math.round(S.do * 10) / 10]).join(','); }
       tinh();
       ngheGiang(g, function (loai, k, phu) {
         k = loai === 'tu' || loai === 'cuc' ? k : so(k);

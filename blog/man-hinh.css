@@ -1,15 +1,11 @@
-/* Thêm ra màn hình (nguon/man-hinh.js) */
-.mh-hang{grid-column:1/-1;order:-2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 8px}.mh-hang .duong-dan{margin:0}
-.mh-nut{min-height:44px;padding:0 12px;font-size:.94rem}.bai-dau .mh-nut{background:var(--mat);color:var(--muc)}.bai-dau .mh-nut:hover{background:var(--hoe-n)}
-.mh-dai{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:center;margin:28px 0 0;padding:14px;background:var(--hoe-n);border:3px solid var(--muc)}
-.mh-dai img{grid-row:1/3;border:2px solid var(--muc);border-radius:14px}.mh-dai p{margin:0;line-height:1.45}.mh-dai .mh-nut{justify-self:start;margin-top:6px}
-@media (min-width:640px){.mh-dai{grid-template-columns:64px minmax(0,1fr) auto}.mh-dai img{grid-row:auto}.mh-dai .mh-nut{margin:0}}
-.da-cai .mh-dai,.da-cai .mh-nut{display:none}@media (display-mode:standalone){.mh-dai,.mh-nut{display:none}}
+/* Ứng dụng Lịch Xưa (nguon/man-hinh.js): một dòng cuối thẻ của ông đồ góc phải, bấm mới mở. .mh-bang, .mh-than còn dùng cho bảng Báo lỗi. */
+.mh-gon{border-top:2px solid var(--vach)}
+.mh-gon summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;font-weight:600;cursor:pointer;list-style:none}.mh-gon summary::-webkit-details-marker{display:none}
+.mh-gon summary img{width:28px;height:28px;border-radius:7px}.mh-gon summary::after{content:"";width:8px;height:8px;margin:-4px 2px 0;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.mh-gon[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.mh-gon summary:hover span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.mh-cach{padding:2px 8px 10px;font-size:1rem;line-height:1.6}.mh-cach p{margin:0 0 4px}.mh-cach ol{margin:0;padding-left:1.3em}.mh-cach li{padding:3px 0}.mh-cach a{font-weight:600}
+.da-cai .mh-gon{display:none}@media (display-mode:standalone){.mh-gon{display:none}}@media print{.mh-gon{display:none}}
 .mh-bang{width:min(460px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:0;overflow:auto;background:var(--mat);color:var(--muc);border:5px solid var(--muc);border-radius:2px}.mh-bang::backdrop{background:rgba(27,26,24,.6)}
 .mh-than{padding:18px 16px}.mh-than p{margin:0 0 12px;line-height:1.5}.mh-dau{display:flex;gap:14px;align-items:center;margin-bottom:14px}.mh-dau img{flex:none;border:2px solid var(--muc);border-radius:14px}.mh-dau h2{margin:0;font-size:1.35rem;line-height:1.2}
 .mh-than ol{margin:0 0 14px;padding:0;list-style:none;counter-reset:mh}.mh-than li{counter-increment:mh;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-top:2px solid var(--muc);line-height:1.5}.mh-than li::before{content:counter(mh);display:grid;place-items:center;height:30px;background:var(--hoe);border:2px solid var(--muc);font:700 1rem/1 var(--tua)}
 .mh-hinh{width:22px;height:22px;vertical-align:-5px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.mh-than .mh-ghi{padding-top:12px;border-top:2px solid var(--muc);font-size:.94rem}.mh-than .hang{justify-content:flex-end}
-.mh-moi{position:fixed;z-index:40;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px 12px;align-items:center;max-width:460px;margin-left:auto;padding:12px;background:var(--mat);color:var(--muc);border:4px solid var(--muc);animation:mh-len .3s ease-out}
-.mh-moi img{border:2px solid var(--muc);border-radius:12px}.mh-moi p{margin:0;font-weight:600;line-height:1.4}.mh-moi .hang{grid-column:1/-1;flex-wrap:nowrap}.mh-moi .mh-them{flex:1}
-@keyframes mh-len{from{transform:translateY(24px);opacity:0}}@media (prefers-reduced-motion:reduce){.mh-moi{animation:none}}@media print{.mh-moi,.mh-nut,.mh-dai{display:none}}
-.nhom-tet .bai-dau:has(.mh-hang)::before{margin-top:0}

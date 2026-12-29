@@ -1,0 +1,93 @@
+{
+ "id": "https://www.lichxua.com/",
+ "start_url": "https://www.lichxua.com/",
+ "scope": "https://www.lichxua.com/",
+ "name": "Lịch Xưa: lịch âm hôm nay",
+ "short_name": "Lịch Xưa",
+ "description": "Lịch âm hôm nay, giờ hoàng đạo và ngày tốt theo việc",
+ "lang": "vi",
+ "dir": "ltr",
+ "display": "standalone",
+ "theme_color": "#f3b61f",
+ "background_color": "#f3f4ee",
+ "categories": [
+  "lifestyle",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "https://cdn.lichxua.com/web/v32/cai/trang-chu-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "https://cdn.lichxua.com/web/v32/cai/trang-chu-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "https://cdn.lichxua.com/web/v32/cai/trang-chu-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "https://cdn.lichxua.com/web/v32/cai/trang-chu-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Xem ngày tốt",
+   "short_name": "Xem ngày tốt",
+   "url": "https://www.lichxua.com/p/xem-ngay-tot.html",
+   "icons": [
+    {
+     "src": "https://cdn.lichxua.com/web/v32/cai/xem-ngay-tot-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Đổi ngày âm dương",
+   "short_name": "Đổi ngày",
+   "url": "https://www.lichxua.com/p/doi-ngay-am-duong.html",
+   "icons": [
+    {
+     "src": "https://cdn.lichxua.com/web/v32/cai/doi-ngay-am-duong-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Giờ hoàng đạo",
+   "short_name": "Giờ tốt",
+   "url": "https://www.lichxua.com/p/gio-hoang-dao-hom-nay.html",
+   "icons": [
+    {
+     "src": "https://cdn.lichxua.com/web/v32/cai/gio-hoang-dao-hom-nay-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Lịch tháng",
+   "short_name": "Lịch tháng",
+   "url": "https://www.lichxua.com/p/lich-thang.html",
+   "icons": [
+    {
+     "src": "https://cdn.lichxua.com/web/v32/cai/lich-thang-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ]
+}

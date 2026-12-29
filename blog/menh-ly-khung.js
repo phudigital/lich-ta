@@ -149,7 +149,7 @@
     var bao = $('.ml-bao', o), f = $('form', o);
     f.onsubmit = function (e) { e.preventDefault(); var t = f.ten.value.trim() || goiY(); bao.textContent = c.so.them(t, ghi.value.trim() ? Object.assign({}, c.du(), { ghi: ghi.value.trim() }) : boGhi(c.du())) ? 'Đã ghi “' + t + '” vào sổ. Lần sau mở trang, ông Đồ để sẵn ở đầu bài.' : 'Trình duyệt đang chặn ghi nhớ, nên chưa lưu được. Bạn tải ảnh về vậy.'; c.sau(); };
     $('[data-luu]', o).type = 'submit';
-    if (c.link) $('[data-link]', o).onclick = function () { U.chep(this, location.href.split('#')[0] + c.link.duoi()); };
+    if (c.link) $('[data-link]', o).onclick = function () { U.chep(this, U.TRANG + c.link.duoi()); };
     $('[data-chep]', o).onclick = function () { U.chep(this, c.chu()); };
     $('[data-anh]', o).onclick = function () { var b = this, cu_ = b.textContent; b.disabled = true; b.textContent = 'Đang vẽ…'; c.anh().then(function (cv) { return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); }); }).then(function (bl) { U.taiTep(c.tep(), 'image/png', bl); bao.textContent = 'Ảnh đã tải về máy, đặt tên ' + c.tep() + '.'; }).catch(function () { bao.textContent = 'Chưa vẽ được ảnh. Bạn thử lại một lần nữa.'; }).then(function () { b.disabled = false; b.textContent = cu_; }); };
     $('[data-in]', o).onclick = function () { inGiay(c.giay(), { thay: th, ghi: ghi.value.trim(), phep: c.phep ? c.phep() : '' }); };

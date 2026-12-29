@@ -21,7 +21,7 @@
     g.innerHTML = '<form class="mau">' + form + '</form><div class="kq" aria-live="polite"></div><div class="hang cc-nut" hidden>' + nut + '" data-chep>Chép kết quả</button>' + nut + '" data-chia>Chia sẻ</button>' + (them || '') + '</div>';
     f = $('form', g); kq = $('.kq', g);
     function lam() { chu = ve(f, kq) || ''; $('.cc-nut', g).hidden = !chu; }
-    function diaChi() { return link ? location.href.split(/[?#]/)[0] + link(f) : location.href.split('#')[0]; }
+    function diaChi() { return TRANG + (link ? link(f) : location.search); }
     $('[data-chep]', g).onclick = function () { chep(this, chu + '\n' + diaChi()); };
     var b = $('[data-chia]', g); if (!navigator.share) b.remove(); else b.onclick = function () { navigator.share({ title: d.title, text: chu, url: diaChi() }).catch(function () {}); };
     f.oninput = lam; f.onsubmit = function (e) { e.preventDefault(); lam(); }; lam(); return { f: f, lam: lam };
@@ -167,7 +167,7 @@
     $$('[data-p]', f).forEach(function (b) { b.onclick = function () { f.p.value = b.dataset.p; f.s.value = 0; datHen(); }; });
     $('[data-bd]', f).onclick = function () { if (chay_) { chay_ = 0; this.textContent = 'Tiếp tục'; } else { if (!con) datHen(); if (!con) return; hen = Date.now() + con * 1000; chay_ = 1; this.textContent = 'Tạm dừng'; } nhip(); }; $('[data-lai]', f).onclick = datHen;
     var tb = $('[data-to]', g); if (!kh.requestFullscreen) tb.remove(); else tb.onclick = function () { kh.requestFullscreen().catch(function () {}); };
-    $('[data-lk]', g).onclick = function () { if (!dich) return; chep(this, location.href.split(/[?#]/)[0] + '?ten=' + encodeURIComponent(ten) + '&luc=' + [dich.getDate(), dich.getMonth() + 1, dich.getFullYear(), dich.getHours(), dich.getMinutes()].join('-')); };
+    $('[data-lk]', g).onclick = function () { if (!dich) return; chep(this, TRANG + '?ten=' + encodeURIComponent(ten) + '&luc=' + [dich.getDate(), dich.getMonth() + 1, dich.getFullYear(), dich.getHours(), dich.getMinutes()].join('-')); };
     hien(); tm = setInterval(nhip, 1000);
   }
 
@@ -192,7 +192,7 @@
     };
     f.oninput = function (e) { if (quay) return; if (e.target === f.m && f.m.value !== '') f.ds.value = MAU_Q[+f.m.value][1].split(', ').join('\n'); if (e.target !== f.bo) { kq.textContent = 'Bấm Quay để bắt đầu'; ve(); } }; f.onsubmit = function (e) { e.preventDefault(); };
     $('[data-tron]', g).onclick = function () { if (quay) return; var a = doc(); for (var i = a.length - 1; i > 0; i--) { var j = ngau(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } f.ds.value = a.join('\n'); ve(); };
-    $('[data-lk]', g).onclick = function () { chep(this, location.href.split(/[?#]/)[0] + '?ds=' + encodeURIComponent(doc().join('|'))); }; ve();
+    $('[data-lk]', g).onclick = function () { chep(this, TRANG + '?ds=' + encodeURIComponent(doc().join('|'))); }; ve();
   }
 
   var DO_CUNG = { mam: [['12 chén chè nhỏ, 1 tô chè lớn', 1], ['12 đĩa xôi nhỏ, 1 đĩa xôi lớn', 1], ['Gà luộc hoặc thịt luộc', 0], ['Hoa tươi, trầu cau', 1], ['Ngũ quả', 1], ['Hương, đèn, trà, nước', 1], ['Chén đũa thìa cho bé', 0]], nam: [['12 chén chè nhỏ, 1 tô chè lớn', 1], ['Xôi, gà hoặc thịt luộc', 1], ['Bánh sinh nhật', 0], ['Hoa tươi, trái cây', 1], ['Hương, đèn, trà, nước', 1], ['Khay đồ bốc: bút, sách, thước, gương, lược, bóng', 0]] };
