@@ -1,7 +1,7 @@
 /* Đọc bài: cột bên theo bài, mục lục, nút nhanh góc dưới, hộp mời theo dõi, nút Danh mục vẽ tay (nguon/doc-bai.js) */
 /* Cột bên: bài và trang thay kệ đồ nghề chung bằng bốn món hợp nhóm bài; trang giới thiệu, điều khoản không có cột */
 :is(.trang-bai,.trang-tinh) .cot-ben .cb-do,.cot-ben .cat,.khong-cot .cot-ben{display:none}
-.khong-cot.co-don .cot-ben{display:grid}.khong-cot.co-don .cot-ben>:not(.section){display:none}.co-don .PopularPosts{display:none}
+
 :is(.trang-bai,.trang-tinh) .cot-ben{gap:32px}.cb-theo{display:grid;gap:20px}
 .nn-bang ol{list-style:none;margin:0;padding:6px 0;counter-reset:m}.nn-bang li{counter-increment:m;margin:0}
 .nn-bang li a{display:grid;grid-template-columns:1.6em minmax(0,1fr);padding:7px 12px;color:var(--muc);font-size:.95rem;line-height:1.4;text-decoration:none}.nn-bang li a::before{content:counter(m);font-weight:700;color:var(--do)}
@@ -13,7 +13,7 @@
 :is(.trang-bai,.trang-tinh) .cot-ben{display:flex;flex-direction:column}.khong-cot .cot-ben{display:none!important}
 /* Vùng cuối cột giãn hết chiều cao còn lại, đồ nghề và chuyện kèm tranh đi theo người đọc trong đó */
 .cot-ben>.cb-di{flex:1}.cb-theo{position:sticky;top:16px}
-.khong-cot{display:block!important}.khong-cot .bai{margin-inline:auto}.khong-cot.co-don .cot-ben{display:grid!important;max-width:46rem;margin:32px auto 0}
+.khong-cot{display:block!important}.khong-cot .bai{margin-inline:auto}
 }
 .cb-ke:empty{display:none}.cb-ke p{margin:0 0 4px;font-family:var(--tua);font-size:1.1rem}.cb-ke a{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;color:var(--muc);font-size:.95rem;line-height:1.35;text-decoration:none}.cb-ke img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--muc)}.cb-ke a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.2em}@media (max-width:899px){.cb-ke{display:none}}
 /* Hộp mời giữa bài: một dải thấp, không nền không khung, chỉ hai nét kẻ như dòng nhỏ cuối bài */

@@ -1,30 +1,48 @@
   /* ===== Đọc bài: mục lục, cột bên theo bài, nút nhanh tới các kênh, hộp mời theo dõi giữa bài (nguon/doc-bai.css) =====
      Ghép vào giao-dien.js ở dấu CONG_CU_THEM. Nội dung bài trên Blogger không phải sửa; không có đoạn này thì bài vẫn đọc bình thường. */
-  /* Báo lỗi: chữ nhỏ dưới chân ông đồ mở form, gửi tới bot Telegram (bot-telegram/bao-loi.js), bot nhắn cho chủ web.
+  /* Đường gửi tin về bot (bot-telegram/bao-loi.js), dùng cho form Báo lỗi. Mỗi lần gửi cần một phiếu: xin lúc mở form, dùng một lần,
+     bot chỉ nhận phiếu cũ hơn 3 giây nên người gửi quá nhanh thì chờ thêm chút; phiếu hỏng thì tự xin lại một lần. */
+  function duongGui(duong) {
+    var phieu = null;
+    function goi(u, o) {
+      var hen = window.AbortController && new AbortController(), cho = setTimeout(function () { if (hen) hen.abort(); }, 15000); o = o || {}; if (hen) o.signal = hen.signal;
+      return fetch('https://lichxua-bot.phudigital.workers.dev' + u, o).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw { ma: r.status, loi: j.loi }; return j; }); }).then(function (j) { clearTimeout(cho); return j; }, function (e) { clearTimeout(cho); throw e; });
+    }
+    function xin() { return phieu = goi('/phieu').then(function (j) { return { ma: j.phieu, luc: Date.now() }; }).catch(function (e) { phieu = null; throw e; }); }
+    function gui(t, con) {
+      return (phieu || xin()).then(function (x) {
+        var tuoi = Date.now() - x.luc; phieu = null; if (tuoi > 6e6) throw { loi: 'phieu' };
+        return new Promise(function (r) { setTimeout(r, Math.max(0, 3500 - tuoi)); }).then(function () { t.phieu = x.ma; return goi(duong, { method: 'POST', body: JSON.stringify(t) }); });
+      }).catch(function (e) { if (e && e.loi === 'phieu' && con) return gui(t, 0); throw e; });
+    }
+    return { mo: function () { if (!phieu) xin().catch(function () {}); }, gui: function (t) { return gui(t, 1); } };
+  }
+  function loiGui(e) { return { nhieu: 'Hôm nay ông nhận hơi nhiều tin rồi. Bạn gửi lại sau một giờ nhé.', link: 'Tin có nhiều link quá. Bạn bớt còn một hai link rồi gửi lại nhé.', ngan: 'Bạn ghi rõ thêm một chút giúp ông nhé.' }[e && e.loi]; }
+  /* Báo lỗi: chữ nhỏ dưới chân ông đồ mở form, gửi tới bot Telegram (bot-telegram/bao-loi.js), bot nhắn vào nhóm Telegram.
      Gửi kèm địa chỉ trang và loại máy; không gửi phần sau dấu # vì chỗ đó có thể là ngày sinh, số điện thoại người ta vừa tra. */
   function baoLoi() {
-    var bang = $('.bl-bang'), GUI = 'https://lichxua-bot.phudigital.workers.dev/bao-loi';
+    var bang = $('.bl-bang');
     if (!bang) {
       bang = d.createElement('dialog'); bang.className = 'mh-bang bl-bang'; bang.setAttribute('aria-labelledby', 'bl-tua'); d.body.appendChild(bang);
       bang.innerHTML = '<form class="mh-than"><h2 id="bl-tua">Báo lỗi cho ông Đồ</h2><label for="bl-loi">Trang này sai hoặc hỏng chỗ nào?</label><textarea id="bl-loi" name="loi" rows="4" maxlength="1500" required></textarea>' +
         '<label for="bl-lien">Zalo hoặc email <span>(nếu bạn muốn được trả lời)</span></label><input id="bl-lien" name="lien" maxlength="120" autocomplete="off"><input class="bl-bay" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">' +
         '<p class="bl-ghi">Gửi kèm địa chỉ trang đang mở và loại máy để dễ tìm lỗi.</p><p class="bl-kq" role="status"></p><div class="hang">' + nut + ' bl-dong">Đóng</button><button type="submit" class="nut chinh bl-gui">Gửi báo lỗi</button></div></form>' +
         '<div class="mh-than bl-xong" hidden><h2 tabindex="-1">Đã gửi, cảm ơn bạn!</h2><p>Ông Đồ đã nhận được và sẽ xem lại chỗ này.</p><div class="hang">' + nut + ' chinh bl-dong">Đóng</button></div></div>';
-      var f = $('form', bang), xong = $('.bl-xong', bang), kq = $('.bl-kq', bang), gui = $('.bl-gui', bang), o = f.elements;
+      var f = $('form', bang), xong = $('.bl-xong', bang), kq = $('.bl-kq', bang), gui = $('.bl-gui', bang), o = f.elements; bang.duong = duongGui('/bao-loi');
       $$('.bl-dong', bang).forEach(function (b) { b.onclick = function () { bang.close(); }; });
       bang.addEventListener('close', function () { if (!xong.hidden) { xong.hidden = true; f.hidden = false; o.loi.value = ''; } kq.textContent = ''; });
       f.addEventListener('submit', function (e) {
         e.preventDefault(); if (gui.disabled) return; if (o.loi.value.trim().length < 5) { kq.textContent = 'Bạn ghi rõ thêm một chút giúp ông nhé.'; return o.loi.focus(); }
         var q = new URLSearchParams(location.search); Array.from(q.keys()).forEach(function (k) { if (/^(utm_|fbclid|gclid|m$)/.test(k)) q.delete(k); }); q = q.toString();
-        var hen = window.AbortController && new AbortController(), cho = setTimeout(function () { if (hen) hen.abort(); }, 15000), may = /\(([^)]*)\)/.exec(navigator.userAgent), tr = /(Edg|OPR|SamsungBrowser|coc_coc_browser|Zalo|FBAV|Firefox|FxiOS|CriOS|Chrome|Version)[/ ]([\d.]+)/.exec(navigator.userAgent);
+        var may = /\(([^)]*)\)/.exec(navigator.userAgent), tr = /(Edg|OPR|SamsungBrowser|coc_coc_browser|Zalo|FBAV|Firefox|FxiOS|CriOS|Chrome|Version)[/ ]([\d.]+)/.exec(navigator.userAgent);
         gui.disabled = true; gui.textContent = 'Đang gửi…'; kq.textContent = '';
-        fetch(GUI, { method: 'POST', signal: hen ? hen.signal : undefined, body: JSON.stringify({ loi: o.loi.value, lien: o.lien.value, web: o.web.value, trang: location.pathname + (q ? '?' + q : ''), ten: d.title.replace(/ \| Lịch Xưa$/, ''), may: [may && may[1], tr && tr[1].replace('Version', 'Safari') + ' ' + tr[2], 'màn ' + innerWidth + '×' + innerHeight].filter(Boolean).join(' · ') }) })
-          .then(function (r) { if (!r.ok) throw r.status; f.hidden = true; xong.hidden = false; $('h2', xong).focus(); if (window.gtag) gtag('event', 'bao_loi'); })
-          .catch(function (m) { kq.innerHTML = m === 429 ? 'Hôm nay ông nhận hơi nhiều tin rồi. Bạn gửi lại sau một giờ nhé.' : 'Chưa gửi được. Bạn thử lại, hoặc nhắn qua <a href="/p/lien-he.html" target="_blank">trang Liên hệ</a>. Chữ bạn viết vẫn còn đây.'; })
-          .then(function () { clearTimeout(cho); gui.disabled = false; gui.textContent = 'Gửi báo lỗi'; });
+        bang.duong.gui({ loi: o.loi.value, lien: o.lien.value, web: o.web.value, trang: location.pathname + (q ? '?' + q : ''), ten: d.title.replace(/ \| Lịch Xưa$/, ''), may: [may && may[1], tr && tr[1].replace('Version', 'Safari') + ' ' + tr[2], 'màn ' + innerWidth + '×' + innerHeight].filter(Boolean).join(' · ') })
+          .then(function () { f.hidden = true; xong.hidden = false; $('h2', xong).focus(); if (window.gtag) gtag('event', 'bao_loi'); })
+          .catch(function (m) { kq.innerHTML = loiGui(m) || 'Chưa gửi được. Bạn thử lại, hoặc nhắn qua <a href="/p/lien-he.html" target="_blank">trang Liên hệ</a>. Chữ bạn viết vẫn còn đây.'; })
+          .then(function () { gui.disabled = false; gui.textContent = 'Gửi báo lỗi'; });
       });
     }
-    if (bang.showModal) bang.showModal(); else bang.setAttribute('open', '');
+    bang.duong.mo(); if (bang.showModal) bang.showModal(); else bang.setAttribute('open', '');
   }
   /* Bảng Danh mục trên điện thoại: thêm hình khắc trước tên mục, thêm lối Hôm nay cho đủ tám ô, đánh dấu trang đang xem */
   function bangMuc() {
