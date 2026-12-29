@@ -91,9 +91,9 @@
         return '<div class="cl-noi cl-' + c[1] + '"><img alt="" loading="lazy" width="200" height="150" src="' + GOC + 'tranh/canh/' + c[3] + '.svg"><h2><a href="' + an(u) + '">' + c[0] + '</a></h2><p><b>' + c[2] + '</b> ' + an(ta.charAt(0).toUpperCase() + ta.slice(1)) + '</p><span class="cl-het">' + nut + '</span></div>';
       }
       function tenNhan(x) { var n = $('.nhan-bai', x), t = n && n.textContent.split('|')[0], s = d.createElement('small'); if (t && !$('small', x)) { s.textContent = t; x.appendChild(s); } }
-      function them(ds, het) {
-        var cu = $$('h3 a', goc).map(function (a) { return a.href.replace(/^https?:/, ''); }), o = d.createElement('div'); o.innerHTML = ds.map(function (b, i) { return the(b, !cu.length && !i, nhan); }).join(''); hong(o);
-        $$('article', o).forEach(function (x) { if (cu.indexOf($('h3 a', x).href.replace(/^https?:/, '')) < 0) goc.appendChild(x); }); xepGoc(het);
+      function them(ds, het) { /* so theo pathname: trên điện thoại Blogger thêm ?m=1 vào link nó in ra, feed thì không */
+        var cu = $$('h3 a', goc).map(function (a) { return a.pathname; }), o = d.createElement('div'); o.innerHTML = ds.map(function (b, i) { return the(b, !cu.length && !i, nhan); }).join(''); hong(o);
+        $$('article', o).forEach(function (x) { if (cu.indexOf($('h3 a', x).pathname) < 0) goc.appendChild(x); }); xepGoc(het);
       }
       function khoi(lop, dau) { var s = d.createElement('section'); s.className = 'cl-muc ' + lop; s.innerHTML = dau + '<div class="ds-bai"></div>'; m.appendChild(s); return $('.ds-bai', s); }
 
@@ -120,7 +120,7 @@
       /* Một danh mục hoặc một lượt tìm: 13 chuyện đầu, bấm Kể tiếp thêm 12. Ít chuyện thì mời sang nơi khác cho trang khỏi trống */
       function noiKhac(it_) {
         lay('', 0, 30, function (ds) {
-          var co = goc ? $$('h3 a', goc).map(function (a) { return a.href; }) : [], l = d.createElement('a'); ds = ds.filter(function (b) { l.href = b.u; return co.indexOf(l.href) < 0 && (!nhan || b.nhan.indexOf(nhan) < 0); }).slice(0, it_); if (!ds.length) return;
+          var co = goc ? $$('h3 a', goc).map(function (a) { return a.pathname; }) : [], l = d.createElement('a'); ds = ds.filter(function (b) { l.href = b.u; return co.indexOf(l.pathname) < 0 && (!nhan || b.nhan.indexOf(nhan) < 0); }).slice(0, it_); if (!ds.length) return;
           var o = khoi('cl-khac', '<div class="cl-dau"><h2>Chuyện mới ở nơi khác</h2><a class="nut" href="' + an($('.day-muc a').getAttribute('href')) + '">Tất cả chuyện làng</a></div>'); o.innerHTML = ds.map(function (b) { return the(b); }).join(''); hong(o); if (ds.length < 5) $('article', o).classList.add('b-don');
         }, function () {});
       }
@@ -202,7 +202,7 @@
       var goc = $('.ds-bai'); if (!goc) return;
       var m = goc.closest('.muc'), pt = $('.phan-trang', m), BUOC = 6, DAU = 9, loc = '', bai = [], tong = 0, luot = 0, nghe = doc('xn-da-nghe');
       function the(b, i, j) {
-        var c = choCua(b), dau = i === 0, a = anh(b, dau), k = khiNao(b.ngay), p = b.u.replace(/^https?:\/\/[^/]+/, ''), roi = nghe.indexOf(p) >= 0;
+        var c = choCua(b), dau = i === 0, a = anh(b, dau), k = khiNao(b.ngay), p = b.u.replace(/^https?:\/\/[^/]+|[?#].*$/g, ''), roi = nghe.indexOf(p) >= 0;
         return '<article class="truyen' + (dau ? ' dang-ke' : '') + (roi ? ' nghe-roi' : '') + ' moi-in" style="--j:' + j + '">' + (dau ? '' : '<div class="tr-to">') +
           '<span class="tr-tranh">' + (a ? '<img class="tr-anh" alt="" loading="lazy" decoding="async" width="480" height="270" src="' + an(a) + '">' : '') + '</span><div class="tr-chu"><h3><a href="' + an(b.u) + '">' + an(b.t) + '</a></h3>' +
           (dau && b.mo ? '<p class="tr-mo">' + an(b.mo.length > 170 ? b.mo.slice(0, 170).replace(/\s+\S*$/, '') + '…' : b.mo) + '</p>' : '') + '<p class="tr-noi">' + (c ? '<b>' + c[2] + '</b>' : '') + (roi ? '<span>Bạn nghe rồi</span>' : k ? '<span>' + k + '</span>' : '') + '</p>' +

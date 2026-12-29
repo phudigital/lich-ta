@@ -170,12 +170,11 @@ XN.cc = (function (X) {
 
   /* ===== Tra năm sinh ===== */
   function tuoi(n, h) {
-    var a = X.sangAm(n.d, n.m, n.y), b = X.sangAm(h.d, h.m, h.y), t = h.y - n.y - (h.m < n.m || (h.m === n.m && h.d < n.d) ? 1 : 0), song = J(h) - J(n);
+    var a = X.sangAm(n.d, n.m, n.y), b = X.sangAm(h.d, h.m, h.y), t = h.y - n.y - (h.m < n.m || (h.m === n.m && h.d < n.d) ? 1 : 0);
     var sn = X.hopLe(n.d, n.m, h.y) ? { d: n.d, m: n.m, y: h.y } : { d: 1, m: 3, y: h.y };
     if (J(sn) < J(h)) sn = X.hopLe(n.d, n.m, h.y + 1) ? { d: n.d, m: n.m, y: h.y + 1 } : { d: 1, m: 3, y: h.y + 1 };
     var sa = amNam(a, b.y); if (!sa || J(sa.ngay) < J(h)) sa = amNam(a, b.y + 1);
-    var nghin = (Math.floor(song / 1000) + 1) * 1000;
-    return { am: a, tuoi: t, mu: b.y - a.y + 1, song: song, sinhNhat: sn, con: J(sn) - J(h), sinhNhatAm: sa && sa.ngay, nghin: nghin, ngayNghin: D(J(n) + nghin), menh: X.menhNam(a.y), canChi: X.canChiNam(a.y), lechNam: a.y !== n.y };
+    return { am: a, tuoi: t, mu: b.y - a.y + 1, sinhNhat: sn, con: J(sn) - J(h), sinhNhatAm: sa && sa.ngay, menh: X.menhNam(a.y), canChi: X.canChiNam(a.y), lechNam: a.y !== n.y };
   }
 
   /* ===== Lịch .ics ===== muc: [{ngay, ten, ta, truoc}], truoc là số ngày nhắc trước, không ghi thì 3 */
