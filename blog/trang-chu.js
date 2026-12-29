@@ -195,55 +195,5 @@
       c.addEventListener('dragstart', function (e) { e.preventDefault(); });
       window.addEventListener('resize', dat); dat();
     })();
-
-    /* ---- 4. Xưởng in: mỗi bát màu một tấm ván ---- */
-    (function () {
-      var o = $('.xuong-in'); if (!o) return;
-      var to = $('.xi-to', o), hinh = $('.xi-hinh', o), bat = $('.xi-bat', o), loi = $('.xi-loi', o), luu = $('[data-xi=luu]', o), het = $('[data-xi=het]', o), chon = CON[XN.ngay(H.d, H.m, H.y).chi], da = {}, ban = 0, luot = 0, cho = [];
-      var TEN = { chuot: 'chuột', trau: 'trâu', ho: 'hổ', meo: 'mèo', rong: 'rồng', ran: 'rắn', ngua: 'ngựa', de: 'dê', khi: 'khỉ', ga: 'gà', cho: 'chó', lon: 'lợn' };
-      var MAU = [['diep', 'Quét điệp', 'thet', 'Vỏ điệp giã mịn trộn hồ, quét bằng chổi lá thông. Giấy óng lên là nhờ lớp này.'], ['d', 'Đỏ', 'bat-do', 'Màu đỏ lấy từ sỏi son hoặc gỗ vang.'], ['v', 'Vàng', 'bat-vang', 'Màu vàng lấy từ hoa hòe hoặc quả dành dành.'], ['x', 'Xanh lá', 'bat-xanh', 'Màu xanh này lấy từ gỉ đồng.'], ['c', 'Chàm', 'bat-cham', 'Màu xanh chàm lấy từ lá chàm.'], ['k', 'Nét đen', 'bat-den', 'Màu đen lấy từ than lá tre. Ván nét in sau cùng, tranh hiện rõ hẳn.']], co = MAU;
-      function dung() { ban = 0; cho.forEach(clearTimeout); cho = []; }
-      function xem() {
-        var con = co.filter(function (m) { return !da[m[0]]; });
-        $$('button', bat).forEach(function (b) { b.setAttribute('aria-pressed', !!da[b.dataset.m]); b.classList.toggle('toi', !!con[0] && con[0][0] === b.dataset.m); });
-        luu.disabled = !!con.length; het.disabled = !con.length; if (!con.length) loi.textContent = 'Xong một tờ tranh ' + TEN[chon] + '. Mỗi tờ màu lệch một chút, không tờ nào giống tờ nào.';
-      }
-      function giay() {
-        dung(); da = {}; to.className = 'xi-to'; ['d', 'v', 'x', 'c'].forEach(function (m) { to.style.setProperty('--l' + m, 'translate(' + (Math.random() * 7 - 3.5).toFixed(1) + 'px,' + (Math.random() * 6 - 3).toFixed(1) + 'px)'); });
-        loi.textContent = 'Tranh ' + TEN[chon] + (chon === CON[XN.ngay(H.d, H.m, H.y).chi] ? ', con giáp của hôm nay' : '') + '. Quét lớp điệp trước đã.';
-      }
-      function nap() {
-        var l = ++luot; giay(); $$('.xi-con button', o).forEach(function (b) { var d = b.dataset.c === chon, k = b.parentNode; b.setAttribute('aria-pressed', d); if (d) k.scrollLeft = b.offsetLeft - k.offsetLeft - k.clientWidth / 2 + 24; });
-        function dat(s) { if (l !== luot) return; hinh.innerHTML = s; co = MAU.filter(function (m) { return m[0] === 'diep' || $('path.' + m[0], hinh); });
-          bat.innerHTML = co.map(function (m) { return '<button type="button" data-m="' + m[0] + '" aria-pressed="false"><img alt="" src="' + GOC + 'tranh/trang-chu/' + m[2] + '.svg">' + m[1] + '</button>'; }).join(''); xem(); }
-        if (kho[chon]) return dat(kho[chon]);
-        fetch(GOC + 'tranh/' + chon + '.svg').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (s) { dat(kho[chon] = s.replace(/<style>[^]*?<\/style>/, '')); }).catch(function () { loi.textContent = 'Chưa lấy được ván in. Bạn kiểm tra mạng rồi chọn lại con giáp.'; });
-      }
-      function sau(t, f) { cho.push(setTimeout(f, it ? 0 : t)); }
-      function inVan(m, xong) {
-        if (ban || da[m[0]]) return; ban = 1; da[m[0]] = 1; var lop = m[0] === 'diep' ? 'quet' : 'up'; to.classList.remove('up', 'quet'); void to.offsetWidth; to.classList.add(lop); loi.textContent = m[3];
-        if (lop === 'quet') to.classList.add('co-diep');
-        sau(lop === 'up' ? 380 : 700, function () { to.classList.add('co-' + m[0]); if (lop === 'up') go(95, .16, .5); });
-        sau(900, function () { to.classList.remove(lop); ban = 0; xem(); if (xong) xong(); });
-      }
-      bat.onclick = function (e) { var b = e.target.closest('button'); if (b) inVan(MAU.filter(function (m) { return m[0] === b.dataset.m; })[0]); };
-      het.onclick = function () { (function tiep() { var c = co.filter(function (m) { return !da[m[0]]; })[0]; if (c) inVan(c, function () { sau(120, tiep); }); })(); };
-      $('[data-xi=moi]', o).onclick = function () { giay(); xem(); };
-      $('.xi-con', o).innerHTML = CON.map(function (c) { return '<button type="button" data-c="' + c + '" aria-label="Tranh ' + TEN[c] + '"><img alt="" loading="lazy" src="' + GOC + 'tranh/' + c + '.svg"></button>'; }).join('');
-      $('.xi-con', o).onclick = function (e) { var b = e.target.closest('button'); if (b) { chon = b.dataset.c; nap(); } };
-      /* Lưu PNG 1500×1290: nền giấy điệp, tranh đúng độ lệch đang thấy, tên trang ở lề dưới */
-      luu.onclick = function () {
-        var s = $('svg', hinh).cloneNode(true), css = '.k{fill:#1b1a18}.d{fill:#d2391f}.v{fill:#f3b61f}.x{fill:#2f8f6b}.c{fill:#33558b}.g{fill:#fdfdf9}.n{fill:#8a3f28}' + ['d', 'v', 'x', 'c'].map(function (m) { return '.' + m + '{transform:' + to.style.getPropertyValue('--l' + m) + '}'; }).join(''), st = d.createElementNS('http://www.w3.org/2000/svg', 'style');
-        st.textContent = css; s.insertBefore(st, s.firstChild); s.setAttribute('width', 1350); s.setAttribute('height', 1080); var i = new Image();
-        i.onload = function () {
-          var c = d.createElement('canvas'), x, j, r; c.width = 1500; c.height = 1290; x = c.getContext('2d'); x.fillStyle = '#fbf8ea'; x.fillRect(0, 0, 1500, 1290);
-          for (j = 0; j < 900; j++) { x.strokeStyle = j % 3 ? '#fff' : '#e6dfc8'; x.lineWidth = 2; r = Math.random() * 6.3; var a = Math.random() * 1500, b = Math.random() * 1290; x.beginPath(); x.moveTo(a, b); x.lineTo(a + Math.cos(r) * 11, b + Math.sin(r) * 11); x.stroke(); }
-          x.drawImage(i, 75, 60, 1350, 1080); x.fillStyle = '#1b1a18'; x.font = '700 44px Phudu, "Be Vietnam Pro", sans-serif'; x.textAlign = 'center'; x.fillText('LichXua.com', 750, 1230);
-          c.toBlob(function (b) { var a = d.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'lich-xua-tranh-' + chon + '.png'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); }, 'image/png');
-        };
-        i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(s));
-      };
-      motLan(o, nap);
-    })();
   }
 
