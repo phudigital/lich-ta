@@ -482,6 +482,7 @@
     $$('[data-tu]').forEach(function (e) { if (e.dataset.tu <= H.y + '-' + ('0' + H.m).slice(-2) + '-' + ('0' + H.d).slice(-2)) e.hidden = false; }); // ô trên kệ hiện từ ngày trang đã lên
     $$('.khan').forEach(khan); loiCu(); quanhLang(); napCu(d); try { chanTrang(); } catch (e) { if (window.console) console.error('chan-trang', e); } try { trangChu(); } catch (e) { if (window.console) console.error('trang-chu', e); }
     try { manHinh(); } catch (e) { if (window.console) console.error('man-hinh', e); }
+    try { bangMuc(); } catch (e) { if (window.console) console.error('bang-muc', e); }
     try { docBai(); } catch (e) { if (window.console) console.error('doc-bai', e); }
     $$('[data-nay]').forEach(function (e) { var n = XN.ngay(H.d, H.m, H.y); e.innerHTML = '<b>' + n.thu + ' ' + n.d + '/' + n.m + '</b>, âm lịch ' + n.al.d + '/' + n.al.m + ', ngày ' + n.canChi.ngay; });
     var mn = $('.nut-menu'), nv = $('.dieu-huong'); if (mn && nv) mn.onclick = function () { var m = nv.classList.toggle('mo'); mn.setAttribute('aria-expanded', m); };
