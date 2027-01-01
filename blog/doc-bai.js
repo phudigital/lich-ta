@@ -3,19 +3,19 @@
   /* Đường gửi tin về bot (bot-telegram/bao-loi.js), dùng cho form Báo lỗi. Mỗi lần gửi cần một phiếu: xin lúc mở form, dùng một lần,
      bot chỉ nhận phiếu cũ hơn 3 giây nên người gửi quá nhanh thì chờ thêm chút; phiếu hỏng thì tự xin lại một lần. */
   function duongGui(duong) {
-    var phieu = null;
+    var phieu = null, khoa = '';
     function goi(u, o) {
       var hen = window.AbortController && new AbortController(), cho = setTimeout(function () { if (hen) hen.abort(); }, 15000); o = o || {}; if (hen) o.signal = hen.signal;
       return fetch('https://lichxua-bot.phudigital.workers.dev' + u, o).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw { ma: r.status, loi: j.loi }; return j; }); }).then(function (j) { clearTimeout(cho); return j; }, function (e) { clearTimeout(cho); throw e; });
     }
-    function xin() { return phieu = goi('/phieu').then(function (j) { return { ma: j.phieu, luc: Date.now() }; }).catch(function (e) { phieu = null; throw e; }); }
+    function xin() { return phieu = goi('/phieu').then(function (j) { khoa = j.khoa || ''; return { ma: j.phieu, luc: Date.now() }; }).catch(function (e) { phieu = null; throw e; }); }
     function gui(t, con) {
       return (phieu || xin()).then(function (x) {
         var tuoi = Date.now() - x.luc; phieu = null; if (tuoi > 6e6) throw { loi: 'phieu' };
         return new Promise(function (r) { setTimeout(r, Math.max(0, 3500 - tuoi)); }).then(function () { t.phieu = x.ma; return goi(duong, { method: 'POST', body: JSON.stringify(t) }); });
       }).catch(function (e) { if (e && e.loi === 'phieu' && con) return gui(t, 0); throw e; });
     }
-    return { mo: function () { if (!phieu) xin().catch(function () {}); }, gui: function (t) { return gui(t, 1); } };
+    return { mo: function () { return (phieu || xin()).then(function () { return khoa; }, function () { return ''; }); }, gui: function (t) { return gui(t, 1); } };
   }
   function loiGui(e) { return { nhieu: 'Hôm nay ông nhận hơi nhiều tin rồi. Bạn gửi lại sau một giờ nhé.', link: 'Tin có nhiều link quá. Bạn bớt còn một hai link rồi gửi lại nhé.', ngan: 'Bạn ghi rõ thêm một chút giúp ông nhé.' }[e && e.loi]; }
   /* Báo lỗi: chữ nhỏ dưới chân ông đồ mở form, gửi tới bot Telegram (bot-telegram/bao-loi.js), bot nhắn vào nhóm Telegram.
@@ -43,6 +43,72 @@
       });
     }
     bang.duong.mo(); if (bang.showModal) bang.showModal(); else bang.setAttribute('open', '');
+  }
+  /* Thư tuần: ô ghi email ở chân trang và cuối bài, gửi tới bot-telegram/ban-tin.js, bot ghi vào SendFox. Không có máy chủ thì chỉ báo lỗi, trang vẫn chạy. */
+  /* Turnstile của Cloudflare: chỉ tải khi bot gửi kèm khoá ở /phieu, tức là chủ web đã bật. Người thật thường không thấy gì. */
+  var tsTai = null;
+  function taiTs() {
+    return tsTai = tsTai || new Promise(function (r, hong) {
+      var s = d.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true;
+      s.onload = function () { window.turnstile ? turnstile.ready(function () { r(window.turnstile); }) : hong({ loi: 'nguoi' }); }; s.onerror = function () { tsTai = null; hong({ loi: 'nguoi' }); }; d.head.appendChild(s);
+    });
+  }
+  function nguoiThat(cho) { // trả về { ma(khoa): lời hứa có mã, lai(): xin mã mới sau mỗi lần gửi }
+    var id = null, ma = '', doi = null;
+    function dung(khoa) {
+      return taiTs().then(function (T) {
+        if (id === null) id = T.render(cho, { sitekey: khoa, action: 'ban_tin', language: 'vi', appearance: 'interaction-only', callback: function (x) { ma = x; if (doi) doi(x); }, 'expired-callback': function () { ma = ''; }, 'error-callback': function () { ma = ''; return true; } });
+      });
+    }
+    return {
+      dung: dung,
+      ma: function (khoa) { return !khoa ? Promise.resolve('') : dung(khoa).then(function () { return ma || new Promise(function (r, hong) { var h = setTimeout(function () { hong({ loi: 'nguoi' }); }, 30000); doi = function (x) { clearTimeout(h); doi = null; r(x); }; }); }); },
+      lai: function () { ma = ''; if (id !== null) turnstile.reset(id); }
+    };
+  }
+  function oThu(cho, xongThi) {
+    var o = d.createElement('form'), id = 'thu-' + cho, tay = 0; o.className = 'o-thu thu-' + cho; o.noValidate = true;
+    o.innerHTML = '<label for="' + id + '"><b>Nhận thư tuần của ông Đồ</b><span>Tối Chủ nhật có ngày tốt, rằm, mùng 1 của tuần tới.</span></label><div><input id="' + id + '" name="thu" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="Email của bạn" required><button type="submit">Nhận thư</button></div><p class="ot-ts"></p>' +
+      '<input class="ot-bay" name="web" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="ot-kq" role="status">Muốn thôi thì bấm huỷ ở cuối thư. <a href="' + (($('.ao-giua nav a[href*="bao-mat"]') || {}).href || '/p/chinh-sach-bao-mat.html') + '">Bảo mật</a></p>';
+    var duong = duongGui('/ban-tin'), e = o.elements, kq = $('.ot-kq', o), nutGui = $('button', o), ts = nguoiThat($('.ot-ts', o));
+    ['pointerdown', 'keydown', 'input'].forEach(function (k) { o.addEventListener(k, function (ev) { if (ev.isTrusted) tay = 1; }); }); // tool điền thẳng bằng mã thì không có dấu này
+    e.thu.addEventListener('focus', function () { duong.mo().then(function (k) { if (k) ts.dung(k).catch(function () {}); }); });
+    o.addEventListener('submit', function (ev) {
+      ev.preventDefault(); if (nutGui.disabled) return; var thu = e.thu.value.trim(); if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i.test(thu)) { kq.textContent = 'Bạn xem lại địa chỉ email giúp ông nhé.'; return e.thu.focus(); }
+      nutGui.disabled = true; nutGui.textContent = 'Đang ghi…'; kq.textContent = '';
+      duong.mo().then(ts.ma).then(function (m) { return duong.gui({ thu: thu, web: e.web.value, nguoi: tay, ts: m }); }).then(function () {
+        var gm = /@(gmail|googlemail)\.com$/i.test(thu);
+        o.classList.add('xong'); kq.innerHTML = '<b>Còn một bước nữa.</b> Bạn mở hộp thư, bấm nút xác nhận trong thư vừa gửi tới. Thư có thể viết bằng tiếng Anh, do SendFox gửi giúp ông. Chưa thấy thì tìm trong mục Thư rác.' + (gm ? ' <a href="https://mail.google.com/" target="_blank" rel="noopener">Mở Gmail</a>' : '');
+        try { localStorage.setItem('xn-thu', '1'); } catch (x) {} if (window.gtag) gtag('event', 'nhan_thu', { cho: cho }); if (xongThi) xongThi();
+      }).catch(function (m) { kq.textContent = { nhieu: 'Hôm nay ông ghi hơi nhiều rồi. Bạn thử lại sau một giờ nhé.', thu: 'Bạn xem lại địa chỉ email giúp ông nhé.', tam: 'Ông không gửi được tới hộp thư dùng một lần. Bạn ghi email hay dùng nhé.', nguoi: 'Chưa kiểm được bạn là người thật. Bạn tải lại trang rồi thử lần nữa nhé.' }[m && m.loi] || 'Chưa ghi được. Bạn thử lại sau ít phút nhé.'; })
+        .then(function () { ts.lai(); nutGui.disabled = false; nutGui.textContent = 'Nhận thư'; });
+    });
+    return o;
+  }
+  function nhanThu() {
+    var B = d.body.classList, chan = $('.ao-giua .mxh'), chiaO = $('.chia'), da = 0, khan = $('#than-bai .khan'); if (/lien-he/.test(location.pathname)) return; try { da = localStorage.getItem('xn-thu'); } catch (e) {}
+    if (chan) chan.insertAdjacentElement('afterend', oThu('chan'));
+    if (!da && chiaO && B.contains('trang-bai') && !khan) chiaO.insertAdjacentElement('afterend', oThu('bai'));
+    if (!da && !khan && (B.contains('trang-bai') || location.pathname === '/')) moiThu();
+  }
+  /* Lời mời tự hiện, chỉ ở bài viết và trang chủ: người đọc đã ở lại 35 giây và đi quá nửa trang mới hiện, không che màn hình, không giành con trỏ.
+     Đóng thì nghỉ 30 ngày; đã đăng ký thì thôi hẳn. Không hiện khi đang gõ, đang mở bảng khác hoặc ô thư trong trang đã ở trước mắt. */
+  function moiThu() {
+    var nghi = 0; try { nghi = +localStorage.getItem('xn-thu-nghi') || 0; } catch (e) {} if (Date.now() < nghi) return;
+    var dau = Date.now(), cho = setInterval(xet, 2000);
+    function thay(o) { var r = o.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; }
+    function xet() {
+      var c = d.documentElement; if (d.hidden || Date.now() - dau < 35000 || (scrollY + innerHeight) / c.scrollHeight < .5) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test((d.activeElement || {}).tagName) || $('dialog[open],.mh-moi,.ml-the:not([hidden]),.dieu-huong.mo,.nn-do:not([hidden]),.nn-bang:not([hidden])') || $$('.o-thu,.moi-theo').some(thay)) return;
+      clearInterval(cho); hien();
+    }
+    function hien() {
+      var m = d.createElement('aside'); m.className = 'moi-thu'; m.setAttribute('aria-label', 'Nhận thư tuần');
+      function dong() { try { localStorage.setItem('xn-thu-nghi', Date.now() + 30 * 864e5); } catch (e) {} m.remove(); d.removeEventListener('keydown', phim); }
+      function phim(e) { if (e.key === 'Escape') dong(); }
+      m.innerHTML = '<img alt="" src="' + GOC + 'tranh/canh/ong-do-noi.svg" width="72" height="84" decoding="async"><button type="button" class="mt-dong" aria-label="Đóng lời mời">×</button>';
+      m.appendChild(oThu('moi')); $('.mt-dong', m).onclick = dong; d.addEventListener('keydown', phim); d.body.appendChild(m); if (window.gtag) gtag('event', 'moi_thu');
+    }
   }
   /* Bảng Danh mục trên điện thoại: thêm hình khắc trước tên mục, thêm lối Hôm nay cho đủ tám ô, đánh dấu trang đang xem */
   function bangMuc() {
@@ -233,7 +299,7 @@ var chia = $('.chia');
     var h1_ = choDat(.42, .3, .62) || choDat(.42, .08, .92), k1 = chon(CHINH), hDo = choDat(.18, .04, .34), hBai = cao_ > 2400 && choDat(.66, .5, .82), h2_ = cao_ > 3600 && choDat(.88, .74, .97);
     if (hDo) {
       var xd = d.createElement('nav'); xd.className = 'xen-do'; xd.setAttribute('aria-label', 'Công cụ hợp với bài');
-      xd.innerHTML = '<b>Thử ngay</b>' + (HOP[nhom] || HOP.chung).slice(0, 3).map(function (t) { return '<a href="/p/' + t + '.html"><img alt="" src="' + GOC + 'tranh/icon/' + DO[t][0] + '.svg" width="44" height="44" loading="lazy">' + DO[t][1] + '</a>'; }).join('');
+      xd.innerHTML = '<b>Thử ngay</b>' + (HOP[nhom] || HOP.chung).filter(function (t) { return DO[t]; }).slice(0, 3).map(function (t) { return '<a href="/p/' + t + '.html"><img alt="" src="' + GOC + 'tranh/icon/' + DO[t][0] + '.svg" width="44" height="44" loading="lazy">' + DO[t][1] + '</a>'; }).join('');
       than.insertBefore(xd, hDo); d.body.classList.add('co-xen-do');
     }
     if (hBai) than.insertBefore(xenBai, hBai);

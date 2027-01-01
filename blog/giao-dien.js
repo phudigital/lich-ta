@@ -489,6 +489,7 @@
     loiCu(); quanhLang(); napCu(d); try { chanTrang(); } catch (e) { if (window.console) console.error('chan-trang', e); } try { trangChu(); } catch (e) { if (window.console) console.error('trang-chu', e); }
     try { bangMuc(); } catch (e) { if (window.console) console.error('bang-muc', e); }
     try { docBai(); } catch (e) { if (window.console) console.error('doc-bai', e); }
+    try { nhanThu(); } catch (e) { if (window.console) console.error('nhan-thu', e); }
     try { manHinh(); } catch (e) { if (window.console) console.error('man-hinh', e); }
   }
   function chay() {

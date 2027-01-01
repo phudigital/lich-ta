@@ -283,8 +283,27 @@ XN.cc = (function (X) {
     return a.length ? k[0] + a.map(function (p) { return p.join('='); }).join('&') : '';
   }
 
+  /* Ngày nghỉ lễ luật định gần nhất, cho ô đếm ngược ở trang chủ (Bộ luật Lao động, Luật 52/2026/QH16: 27/7 và 24/11 cũng nghỉ).
+     Tính từ lịch nên năm nào cũng chạy; test/cong-cu.test.mjs ghi sẵn ngày của 2027–2029 để đối chiếu.
+     dai: số ngày liền nhau ô này đứng yên ở dịp lễ. NGHI_RIENG: lời riêng khi Nhà nước đã công bố kỳ nghỉ của năm đó.
+     Trả { k, ten, ngay, con (số ngày còn lại, 0 là đang nghỉ), thu (ngày thứ mấy của dịp, từ 0), loi } */
+  var NGHI = [['tet-tay', 1, 1, 1], ['tet', 0, 0, 3], ['gio-to', 0, 0, 1], ['30-4', 30, 4, 2], ['27-7', 27, 7, 1], ['2-9', 2, 9, 1], ['24-11', 24, 11, 1]];
+  var NGHI_RIENG = { 'tet-2027': ['Công chức nghỉ từ 4/2 đến 10/2'], '2-9-2027': ['Nghỉ hai ngày 2/9 và 3/9', 2] };
+  function nghiLe(h) {
+    var j = J(h), tot = null;
+    [h.y, h.y + 1].forEach(function (y) {
+      NGHI.forEach(function (l) {
+        var n = l[0] === 'tet' ? X.sangDuong(1, 1, y) : l[0] === 'gio-to' ? X.sangDuong(10, 3, y) : { d: l[1], m: l[2], y: y }, r = NGHI_RIENG[l[0] + '-' + y] || [], a = J(n);
+        if (a + (r[1] || l[3]) <= j || (tot && tot.j <= a)) return;
+        tot = { j: a, k: l[0], ngay: { d: n.d, m: n.m, y: y }, con: Math.max(0, a - j), thu: Math.max(0, j - a), loi: r[0] || '',
+          ten: { 'tet-tay': 'Tết Dương lịch ' + y, tet: 'Tết ' + X.canChiNam(y), 'gio-to': 'Giỗ Tổ Hùng Vương', '30-4': 'lễ 30/4 và 1/5', '27-7': 'ngày Thương binh Liệt sĩ', '2-9': 'Quốc khánh 2/9', '24-11': 'Ngày Văn hóa Việt Nam' }[l[0]] };
+      });
+    });
+    return tot;
+  }
+
   /* Năm sinh điền sẵn ở mọi công cụ hỏi năm sinh. Đổi một chỗ này là đủ. */
   var NAM_SINH = 1999;
 
-  return { NAM_SINH: NAM_SINH, CUNG: CUNG, SAO: SAO, TRUNG_KHI: TRUNG_KHI, LO_BAN: LO_BAN, cungPhi: cungPhi, batTrach: batTrach, hopCung: hopCung, loBan: loBan, soDep: soDep, thanSo: thanSo, namCaNhan: namCaNhan, cungSao: cungSao, amNam: amNam, mocGio: mocGio, dayThang: dayThang, ngayLe: ngayLe, khoang: khoang, congNgay: congNgay, congThang: congThang, congLam: congLam, tuanISO: tuanISO, hopTuoi: hopTuoi, namSinhCon: namSinhCon, tuoi: tuoi, ics: ics, lapQue: lapQue, xemSo: xemSo, xemTen: xemTen, docLinkNgay: docLinkNgay, linkNgay: linkNgay, docLinkViec: docLinkViec, linkViec: linkViec, docLinkTuoi: docLinkTuoi, linkTuoi: linkTuoi, docLk: docLk, vietLk: vietLk, LK: LK };
+  return { NAM_SINH: NAM_SINH, nghiLe: nghiLe, CUNG: CUNG, SAO: SAO, TRUNG_KHI: TRUNG_KHI, LO_BAN: LO_BAN, cungPhi: cungPhi, batTrach: batTrach, hopCung: hopCung, loBan: loBan, soDep: soDep, thanSo: thanSo, namCaNhan: namCaNhan, cungSao: cungSao, amNam: amNam, mocGio: mocGio, dayThang: dayThang, ngayLe: ngayLe, khoang: khoang, congNgay: congNgay, congThang: congThang, congLam: congLam, tuanISO: tuanISO, hopTuoi: hopTuoi, namSinhCon: namSinhCon, tuoi: tuoi, ics: ics, lapQue: lapQue, xemSo: xemSo, xemTen: xemTen, docLinkNgay: docLinkNgay, linkNgay: linkNgay, docLinkViec: docLinkViec, linkViec: linkViec, docLinkTuoi: docLinkTuoi, linkTuoi: linkTuoi, docLk: docLk, vietLk: vietLk, LK: LK };
 })(XN);
